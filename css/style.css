@@ -785,7 +785,8 @@ body.has-sticky-buy .wa-float { bottom: 92px; }
 /* ---------- Fachada: vitrine de produtos ---------- */
 .showcase { position: relative; background: var(--bg); border-bottom: 1px solid var(--line); }
 .showcase__media { position: relative; overflow: hidden; background: #f3d9cc; }
-.showcase__media img { display: block; width: 100%; height: auto; max-height: min(78vh, 820px); object-fit: cover; object-position: 50% 60%; animation: heroZoom 9s ease-out both; }
+.showcase__media { display: flex; justify-content: center; background: #f0d3c4; }
+.showcase__media img { display: block; width: 100%; max-width: 1920px; height: auto; animation: heroZoom 9s ease-out both; }
 .showcase__media::after { content: none; }
 .showcase__bar { display: flex; align-items: center; justify-content: space-between; gap: 24px 40px; flex-wrap: wrap; padding-top: clamp(28px, 3.5vw, 44px); padding-bottom: clamp(28px, 3.5vw, 44px); }
 .showcase__text .eyebrow { display: inline-flex; align-items: center; gap: 10px; margin-bottom: 10px; }

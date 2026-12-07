@@ -361,8 +361,8 @@ const PRODUCTS = [
    (as alterações valem só no navegador onde foram feitas).
    --------------------------------------------------------- */
 const SUPABASE = {
-  url: '', // ex.: 'https://abcdefgh.supabase.co'
-  anonKey: '', // chave pública "anon" (Project Settings → API)
+  url: 'https://jehympjobddhziqxkhwn.supabase.co',
+  anonKey: 'sb_publishable_DvxsCd13CopPtl34hkVBmw_PKyaMKIZ', // chave pública (publishable)
 };
 
 /* ---------- Helpers ---------- */
@@ -406,7 +406,7 @@ const StockSource = {
     const t = setTimeout(() => ctrl.abort(), 2500);
     try {
       const r = await fetch(`${SUPABASE.url}/rest/v1/products?select=*`, {
-        headers: { apikey: SUPABASE.anonKey, Authorization: `Bearer ${SUPABASE.anonKey}` },
+        headers: { apikey: SUPABASE.anonKey },
         signal: ctrl.signal,
         cache: 'no-store',
       });

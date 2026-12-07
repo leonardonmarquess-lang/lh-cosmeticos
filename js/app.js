@@ -155,7 +155,7 @@ const Shipping = {
         const t = setTimeout(() => ctrl.abort(), 8000);
         const r = await fetch(`${SUPABASE.url}/functions/v1/frete`, {
           method: 'POST',
-          headers: { apikey: SUPABASE.anonKey, Authorization: `Bearer ${SUPABASE.anonKey}`, 'Content-Type': 'application/json' },
+          headers: { apikey: SUPABASE.anonKey, 'Content-Type': 'application/json' },
           body: JSON.stringify({ cep, units }),
           signal: ctrl.signal,
         });
