@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>L&amp;H Cosméticos · Body Splash e Skincare originais</title>
+  <meta name="description" content="L&amp;H Cosméticos: body splashes Victoria's Secret e skincare coreano Medicube e Celimax. Produtos originais com envio para todo o Brasil.">
+  <meta name="theme-color" content="#4a3826">
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Jost:wght@300;400&family=Cormorant+Garamond:ital,wght@1,500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main id="main">
+    <!-- FACHADA: vitrine com os produtos da loja -->
+    <section class="showcase" aria-label="Produtos da L&amp;H Cosméticos">
+      <div class="showcase__media">
+        <img src="img/banner-vitrine.webp" width="1672" height="941" alt="Body splashes Victoria's Secret e skincare coreano Medicube" fetchpriority="high">
+      </div>
+      <div class="container showcase__bar">
+        <div class="showcase__text">
+          <span class="eyebrow" id="showcaseBrands">Victoria's Secret · Medicube · Celimax</span>
+          <h1 class="display">Perfumaria e skincare <em>originais.</em></h1>
+        </div>
+        <div class="showcase__ctas" id="showcaseCtas"></div>
+      </div>
+    </section>
+
+    <!-- VANTAGENS -->
+    <div class="perks"><div class="container" id="perks"></div></div>
+
+    <!-- UMA FAIXA POR CATEGORIA (gerada automaticamente) -->
+    <div id="categoryRows"></div>
+
+    <!-- NOVIDADES EM BREVE (produtos com "Em breve") -->
+    <div id="comingSoon"></div>
+
+    <!-- PROMO DUPLO -->
+    <section class="section" style="padding-top:0">
+      <div class="container promo-grid" id="promos"></div>
+    </section>
+
+    <!-- CONFIANÇA -->
+    <section class="section section--alt">
+      <div class="container trust" id="trust"></div>
+    </section>
+
+    <!-- CLUBE -->
+    <section class="section">
+      <div class="container">
+        <div class="club reveal">
+          <div>
+            <span class="eyebrow">Clube L&amp;H</span>
+            <h2 style="margin-top:10px">Receba lançamentos e <em>ofertas exclusivas</em></h2>
+          </div>
+          <div>
+            <form id="clubForm">
+              <label class="visually-hidden" for="clubEmail">Seu e-mail</label>
+              <input id="clubEmail" type="email" placeholder="Seu melhor e-mail" required>
+              <button class="btn" type="submit">Quero receber</button>
+            </form>
+            <small>Sem spam. Você pode sair quando quiser.</small>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/home.js"></script>
+</body>
+</html>

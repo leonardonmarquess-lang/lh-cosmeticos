@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Perguntas frequentes · L&amp;H Cosméticos</title>
+  <meta name="description" content="Tire suas dúvidas sobre produtos, pagamentos, entregas e trocas na L&amp;H Cosméticos.">
+  <meta name="theme-color" content="#4a3826">
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Jost:wght@300;400&family=Cormorant+Garamond:ital,wght@1,500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main id="main">
+    <section class="page-hero container">
+      <span class="eyebrow fade-seq">Ajuda</span>
+      <h1 class="fade-seq" style="animation-delay:.1s">Perguntas <em>frequentes</em></h1>
+      <p class="lead fade-seq" style="animation-delay:.2s">Reunimos as dúvidas mais comuns. Se não encontrar o que procura, fale com a gente pelo WhatsApp.</p>
+    </section>
+
+    <section class="section" style="padding-top:0">
+      <div class="container faq">
+        <div class="faq__group reveal">
+          <h2>Produtos</h2>
+          <div class="accordion">
+            <details><summary>Os produtos são originais? <i></i></summary><div class="accordion__content"><p>Sim. Trabalhamos apenas com produtos originais, adquiridos de fornecedores e distribuidores autorizados, e todos os pedidos acompanham nota fiscal.</p></div></details>
+            <details><summary>Qual a diferença entre Eau de Parfum, Eau de Toilette e Body Splash? <i></i></summary><div class="accordion__content"><p>A diferença está na concentração de essência. O <em>Extrait de Parfum</em> e o <em>Eau de Parfum</em> têm maior concentração e fixação mais longa. O <em>Eau de Toilette</em> é mais leve, e o <em>Body Splash</em> é uma bruma refrescante, ideal para reaplicar ao longo do dia.</p></div></details>
+            <details><summary>Como escolher um perfume sem sentir o cheiro? <i></i></summary><div class="accordion__content"><p>Em cada produto descrevemos a família olfativa e as notas de topo, coração e fundo. Se preferir, nossa equipe faz uma consultoria gratuita pelo WhatsApp: conte quais perfumes você já ama e indicamos as melhores opções.</p></div></details>
+            <details><summary>Como aumentar a fixação do perfume? <i></i></summary><div class="accordion__content"><p>Aplique logo após o banho, sobre a pele hidratada, nos pontos de pulsação. Usar um hidratante da mesma linha olfativa ajuda a prolongar a duração.</p></div></details>
+          </div>
+        </div>
+
+        <div class="faq__group reveal">
+          <h2>Pedidos e pagamento</h2>
+          <div class="accordion">
+            <details><summary>Como faço meu pedido? <i></i></summary><div class="accordion__content"><p>Adicione os produtos à sacola e clique em “Finalizar compra”, ou use o botão “Comprar pelo WhatsApp” em qualquer produto. Nossa equipe confirma disponibilidade e pagamento com você.</p></div></details>
+            <details><summary>Quais as formas de pagamento? <i></i></summary><div class="accordion__content"><p>No momento, aceitamos pagamento via <strong>Pix</strong>: ao finalizar o pedido, enviamos a chave Pix e o valor total pelo WhatsApp. Em breve teremos parcelamento no cartão de crédito.</p></div></details>
+          </div>
+        </div>
+
+        <div class="faq__group reveal">
+          <h2>Entrega e trocas</h2>
+          <div class="accordion">
+            <details><summary>Vocês entregam para todo o Brasil? <i></i></summary><div class="accordion__content"><p>Sim, enviamos para todo o território nacional pelos Correios e por transportadoras parceiras. O valor do frete e o prazo são calculados pelo CEP, na página do produto ou na sacola.</p></div></details>
+            <details><summary>Qual o prazo de entrega? <i></i></summary><div class="accordion__content"><p>Os pedidos são despachados em até 2 dias úteis após a confirmação do pagamento. O prazo de transporte varia conforme a região — confira os detalhes na nossa <a href="entrega.html" style="text-decoration:underline">política de entrega</a>.</p></div></details>
+            <details><summary>Posso trocar ou devolver um produto? <i></i></summary><div class="accordion__content"><p>Sim. Você tem até 7 dias após o recebimento para desistir da compra, conforme o Código de Defesa do Consumidor. Por questões de higiene, o produto deve estar lacrado e sem uso, exceto em caso de defeito.</p></div></details>
+          </div>
+        </div>
+
+        <div class="reveal" style="text-align:center;margin-top:72px">
+          <p class="lead" style="margin:0 auto 24px">Ainda tem dúvidas?</p>
+          <a class="btn btn--whatsapp" id="faqWa" target="_blank" rel="noopener">Falar no WhatsApp</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    $('#faqWa').href = waLink('Olá! Tenho uma dúvida sobre a L&amp;H Cosméticos.');
+    $('#faqWa').insertAdjacentHTML('afterbegin', ICONS.whatsapp);
+  </script>
+</body>
+</html>

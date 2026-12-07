@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Contato · L&amp;H Cosméticos</title>
+  <meta name="description" content="Fale com a L&amp;H Cosméticos pelo WhatsApp, e-mail ou redes sociais.">
+  <meta name="theme-color" content="#4a3826">
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Jost:wght@300;400&family=Cormorant+Garamond:ital,wght@1,500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main id="main">
+    <section class="page-hero container">
+      <span class="eyebrow fade-seq">Contato</span>
+      <h1 class="fade-seq" style="animation-delay:.1s">Vamos <em>conversar</em></h1>
+      <p class="lead fade-seq" style="animation-delay:.2s">Consultoria de fragrâncias, dúvidas sobre pedidos ou sugestões de presente: estamos aqui para ajudar.</p>
+    </section>
+
+    <section class="section" style="padding-top:0">
+      <div class="container contact">
+        <div class="reveal">
+          <span class="eyebrow">Atendimento</span>
+          <h2 style="margin-top:14px">Atendimento próximo e <em>personalizado</em></h2>
+          <div class="contact__list" id="contactList"></div>
+        </div>
+
+        <div class="form-card reveal" style="--d:.1s">
+          <h3 style="font-size:30px;margin-bottom:8px">Envie uma mensagem</h3>
+          <p style="color:var(--muted);font-size:14px;margin-bottom:28px">Sua mensagem será enviada pelo WhatsApp, e respondemos rapidinho.</p>
+          <form class="form" id="contactForm">
+            <div class="form__row">
+              <div class="field"><label for="ctName">Nome</label><input id="ctName" name="nome" autocomplete="name" required></div>
+              <div class="field"><label for="ctSubject">Assunto</label>
+                <select id="ctSubject" name="assunto">
+                  <option>Consultoria de fragrâncias</option>
+                  <option>Dúvida sobre pedido</option>
+                  <option>Presentes</option>
+                  <option>Trocas e devoluções</option>
+                  <option>Outro assunto</option>
+                </select>
+              </div>
+            </div>
+            <div class="field"><label for="ctMsg">Mensagem</label><textarea id="ctMsg" name="mensagem" required></textarea></div>
+            <button class="btn btn--whatsapp" type="submit" id="ctSubmit">Enviar pelo WhatsApp</button>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    $('#contactList').innerHTML = `
+      <div class="contact__item"><span>WhatsApp</span><a href="${waLink('Olá, L&amp;H Cosméticos!')}" target="_blank" rel="noopener">${STORE.phoneLabel}</a></div>
+      <div class="contact__item"><span>E-mail</span><a href="mailto:${STORE.email}">${STORE.email}</a></div>
+      <div class="contact__item"><span>Horário</span><p>${STORE.hours}</p></div>
+      <div class="contact__item"><span>Onde estamos</span><p>${STORE.address}</p></div>
+      <div class="contact__item"><span>Redes sociais</span>
+        <div class="socials" style="margin-top:8px">
+          ${socialLinks()}
+        </div>
+      </div>`;
+    $('#ctSubmit').insertAdjacentHTML('afterbegin', ICONS.whatsapp);
+    $('#contactForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const d = Object.fromEntries(new FormData(e.target));
+      window.open(waLink(`Olá! Meu nome é ${d.nome}.\nAssunto: ${d.assunto}\n\n${d.mensagem}`), '_blank', 'noopener');
+    });
+  </script>
+</body>
+</html>

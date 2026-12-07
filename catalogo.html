@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Loja · L&amp;H Cosméticos</title>
+  <meta name="description" content="Body splashes, kits splash + creme e hidratantes. Filtre por categoria, marca e faixa de preço.">
+  <meta name="theme-color" content="#4a3826">
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Jost:wght@300;400&family=Cormorant+Garamond:ital,wght@1,500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main id="main">
+    <section class="page-hero container">
+      <span class="eyebrow fade-seq" id="catEyebrow">A loja</span>
+      <h1 class="fade-seq" style="animation-delay:.1s" id="catTitle">Todos os produtos</h1>
+      <p class="lead fade-seq" style="animation-delay:.2s" id="catLead">Body splashes, kits e hidratantes originais, selecionados com carinho para você.</p>
+    </section>
+
+    <div class="container catalog">
+      <aside class="filters" id="filters" aria-label="Filtros">
+        <div class="filters__head">
+          <h3>Filtrar</h3>
+          <button class="icon-btn" id="filtersClose" aria-label="Fechar filtros"></button>
+        </div>
+        <div class="filter-group">
+          <h4>Categoria</h4>
+          <div id="fCategory"></div>
+        </div>
+        <div class="filter-group">
+          <h4>Marca</h4>
+          <div id="fBrand"></div>
+        </div>
+        <div class="filter-group">
+          <h4>Faixa de preço</h4>
+          <div id="fPrice"></div>
+        </div>
+        <div class="filter-group">
+          <label class="check"><input type="checkbox" id="fSale"><i></i>Somente promoções</label>
+        </div>
+        <button class="filters__clear" id="clearFilters" type="button">Limpar filtros</button>
+      </aside>
+
+      <div>
+        <div class="toolbar">
+          <button class="filter-toggle" id="filterToggle" type="button"></button>
+          <span id="resultCount"></span>
+          <div class="toolbar__right">
+            <label for="sort" class="visually-hidden">Ordenar por</label>
+            <div class="select">
+              <select id="sort">
+                <option value="relevancia">Relevância</option>
+                <option value="novidades">Novidades</option>
+                <option value="menor">Menor preço</option>
+                <option value="maior">Maior preço</option>
+                <option value="desconto">Maior desconto</option>
+                <option value="nome">Nome (A–Z)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="chips" id="chips"></div>
+        <div class="grid-products grid-products--catalog" id="grid"></div>
+      </div>
+    </div>
+
+    <!-- Sobre a categoria + perguntas frequentes (preenchido pelo catalog.js) -->
+    <section class="cat-about" id="catAbout" hidden></section>
+  </main>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/catalog.js"></script>
+</body>
+</html>

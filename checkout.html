@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Finalizar compra · L&amp;H Cosméticos</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#4a3826">
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Jost:wght@300;400&family=Cormorant+Garamond:ital,wght@1,500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main id="main">
+    <section class="page-hero container">
+      <span class="eyebrow fade-seq">Checkout</span>
+      <h1 class="fade-seq" style="animation-delay:.1s">Finalizar <em>compra</em></h1>
+    </section>
+
+    <div class="container checkout" id="checkoutRoot">
+      <form id="checkoutForm" novalidate>
+        <div class="step reveal">
+          <h2><span class="step__num">01</span>Seus dados</h2>
+          <div class="form">
+            <div class="form__row">
+              <div class="field"><label for="cName">Nome completo</label><input id="cName" name="nome" autocomplete="name" required></div>
+              <div class="field"><label for="cPhone">WhatsApp</label><input id="cPhone" name="telefone" type="tel" autocomplete="tel" inputmode="tel" required></div>
+            </div>
+            <div class="field"><label for="cEmail">E-mail</label><input id="cEmail" name="email" type="email" autocomplete="email"></div>
+          </div>
+        </div>
+
+        <div class="step reveal">
+          <h2><span class="step__num">02</span>Entrega</h2>
+          <div class="form">
+            <div class="form__row">
+              <div class="field"><label for="cCep">CEP</label><input id="cCep" name="cep" inputmode="numeric" autocomplete="postal-code" maxlength="9" required></div>
+              <div class="field"><label for="cCity">Cidade / UF</label><input id="cCity" name="cidade" autocomplete="address-level2" required></div>
+            </div>
+            <div class="field"><label for="cAddress">Endereço, número e complemento</label><input id="cAddress" name="endereco" autocomplete="street-address" required></div>
+          </div>
+        </div>
+
+        <div class="step reveal">
+          <h2><span class="step__num">03</span>Pagamento</h2>
+          <div class="pay-options">
+            <label class="pay-option"><input type="radio" name="pagamento" value="Pix" checked><div><strong>Pix</strong><small>Ao enviar o pedido, você recebe a chave Pix e o valor total pelo WhatsApp.</small></div></label>
+            <label class="pay-option is-disabled"><input type="radio" name="pagamento" value="Cartão" disabled><div><strong>Cartão de crédito</strong><small>Parcelamento no cartão</small></div><span class="tag">Em breve</span></label>
+          </div>
+        </div>
+      </form>
+
+      <aside class="summary reveal" style="--d:.1s">
+        <h2>Resumo</h2>
+        <div id="summaryItems"></div>
+        <div class="summary__ship" id="checkoutShip" data-shipcalc></div>
+        <div class="summary__row"><span>Subtotal</span><span id="sSubtotal"></span></div>
+        <div class="summary__row"><span>Frete</span><span id="sShipping"></span></div>
+        <div class="summary__row summary__row--total"><span>Total</span><strong id="sTotal"></strong></div>
+        <button class="btn btn--whatsapp btn--block" form="checkoutForm" type="submit" id="placeOrder"></button>
+        <p class="drawer__note" style="margin-top:14px">Você será direcionado ao WhatsApp com o pedido pronto. Nenhum pagamento é feito nesta etapa.</p>
+      </aside>
+    </div>
+  </main>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/checkout.js"></script>
+</body>
+</html>

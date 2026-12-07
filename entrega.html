@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Entrega e devolução · L&amp;H Cosméticos</title>
+  <meta name="description" content="Prazos, frete, trocas e devoluções na L&amp;H Cosméticos.">
+  <meta name="theme-color" content="#4a3826">
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Jost:wght@300;400&family=Cormorant+Garamond:ital,wght@1,500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main id="main">
+    <section class="page-hero container">
+      <span class="eyebrow fade-seq">Políticas</span>
+      <h1 class="fade-seq" style="animation-delay:.1s">Entrega e <em>devolução</em></h1>
+      <p class="lead fade-seq" style="animation-delay:.2s">Transparência em cada etapa, do clique até a sua porta.</p>
+    </section>
+
+    <section class="section" style="padding-top:0">
+      <div class="container">
+        <div class="info-cards" id="infoCards"></div>
+
+        <div class="prose">
+          <h2 class="reveal">Envio e prazos</h2>
+          <div class="reveal">
+            <p>Enviamos para todo o Brasil pelos Correios (PAC e SEDEX) e transportadoras parceiras. Após a confirmação do pagamento, seu pedido é separado, embalado com cuidado e despachado em até <strong>2 dias úteis</strong>. Pedidos confirmados até as 14h saem no mesmo dia útil sempre que possível.</p>
+            <div class="table-wrap">
+              <table class="table">
+                <thead><tr><th>Região</th><th>PAC (estimado)</th><th>SEDEX (estimado)</th></tr></thead>
+                <tbody>
+                  <tr><td>Sudeste</td><td>3 a 6 dias úteis</td><td>1 a 3 dias úteis</td></tr>
+                  <tr><td>Sul</td><td>4 a 8 dias úteis</td><td>2 a 4 dias úteis</td></tr>
+                  <tr><td>Centro-Oeste</td><td>5 a 9 dias úteis</td><td>2 a 5 dias úteis</td></tr>
+                  <tr><td>Nordeste</td><td>6 a 12 dias úteis</td><td>3 a 6 dias úteis</td></tr>
+                  <tr><td>Norte</td><td>8 a 15 dias úteis</td><td>4 a 8 dias úteis</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p>Os prazos acima são estimativas e começam a contar a partir da postagem. Assim que o pedido for enviado, você recebe o código de rastreio pelo WhatsApp ou e-mail.</p>
+          </div>
+
+          <h2 class="reveal">Frete</h2>
+          <div class="reveal">
+            <ul>
+              <li>O frete é calculado pelo <strong>CEP</strong>, direto na página do produto, na sacola ou na finalização da compra.</li>
+              <li>Opções de envio: <strong>PAC</strong> (econômico) e <strong>SEDEX</strong> (expresso). O prazo é contado em dias úteis após a confirmação do pagamento.</li>
+              <li>Retirada combinada disponível — consulte pelo WhatsApp.</li>
+            </ul>
+          </div>
+
+          <h2 class="reveal" id="trocas">Trocas e devoluções</h2>
+          <div class="reveal">
+            <p>Conforme o Código de Defesa do Consumidor (art. 49), você pode desistir da compra em até <strong>7 dias corridos</strong> após o recebimento. Para isso, o produto deve estar:</p>
+            <ul>
+              <li>Lacrado, sem uso e na embalagem original;</li>
+              <li>Acompanhado de todos os itens e brindes recebidos;</li>
+              <li>Com a nota fiscal da compra.</li>
+            </ul>
+            <p>Por se tratar de cosméticos e perfumes, não aceitamos devolução de produtos abertos ou utilizados, exceto em caso de defeito de fabricação.</p>
+          </div>
+
+          <h2 class="reveal">Produto com defeito ou avariado</h2>
+          <div class="reveal">
+            <p>Se o produto chegar com avaria ou apresentar defeito, entre em contato em até <strong>7 dias</strong> após o recebimento, enviando fotos do produto e da embalagem. Faremos a troca ou o reembolso sem custo para você. Para defeitos de fabricação, o prazo legal é de até 90 dias.</p>
+          </div>
+
+          <h2 class="reveal">Reembolso</h2>
+          <div class="reveal">
+            <p>Após recebermos e analisarmos o produto devolvido, o reembolso é feito em até 10 dias úteis, pelo mesmo meio de pagamento utilizado na compra.</p>
+            <p style="margin-top:32px"><a class="link-arrow" id="policyWa" target="_blank" rel="noopener">Solicitar troca pelo WhatsApp</a></p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    $('#policyWa').href = waLink('Olá! Gostaria de solicitar uma troca/devolução.');
+    $('#infoCards').innerHTML = [
+      [ICONS.truck, 'Envio rápido', 'Despacho em até 2 dias úteis para todo o Brasil.'],
+      [ICONS.gift, STORE.freeShippingFrom ? `Frete grátis` : `Frete pelo CEP`, STORE.freeShippingFrom ? `Em compras acima de ${BRL(STORE.freeShippingFrom)}.` : `Valor e prazo calculados na hora, com PAC ou SEDEX.`],
+      [ICONS.return, '7 dias para trocar', 'Devolução simples para produtos lacrados.'],
+    ].map(([i, t, d], k) => `<div class="info-card reveal" style="--d:${k * 0.1}s">${i}<h3>${t}</h3><p>${d}</p></div>`).join('');
+  </script>
+</body>
+</html>

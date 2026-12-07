@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Painel de estoque · L&amp;H Cosméticos</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#4a3826">
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Jost:wght@300;400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body class="admin">
+  <header class="adm-top">
+    <a href="index.html" class="adm-brand"><img src="img/logo-mark.svg" alt=""><span>L&amp;H <small>Painel</small></span></a>
+    <div class="adm-top__actions">
+      <a class="adm-link" href="index.html" target="_blank" rel="noopener">Ver site</a>
+      <button class="adm-link" id="logoutBtn" hidden>Sair</button>
+    </div>
+  </header>
+
+  <div class="adm-demo" id="demoBanner" hidden>
+    <strong>Modo demonstração.</strong> O banco de dados ainda não foi conectado: as alterações valem só neste navegador.
+  </div>
+
+  <!-- LOGIN -->
+  <section class="adm-login" id="loginView" hidden>
+    <form class="adm-card" id="loginForm">
+      <h1>Entrar no painel</h1>
+      <p>Use o e-mail e a senha cadastrados como administradora da loja.</p>
+      <div class="field"><label for="lEmail">E-mail</label><input id="lEmail" type="email" autocomplete="username" required></div>
+      <div class="field"><label for="lPass">Senha</label><input id="lPass" type="password" autocomplete="current-password" required></div>
+      <p class="adm-error" id="loginError" hidden></p>
+      <button class="btn btn--block" type="submit">Entrar</button>
+    </form>
+  </section>
+
+  <!-- PAINEL -->
+  <main class="adm-main" id="panelView" hidden>
+    <div class="adm-head">
+      <div>
+        <h1>Estoque</h1>
+        <p id="summary"></p>
+      </div>
+      <span class="adm-status" id="saveStatus" aria-live="polite"></span>
+    </div>
+    <div class="adm-list" id="list"></div>
+    <p class="adm-foot">As alterações são salvas automaticamente e aparecem no site em instantes.</p>
+  </main>
+
+  <script src="js/data.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>
