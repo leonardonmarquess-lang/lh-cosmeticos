@@ -1,0 +1,259 @@
+/* Página de produto */
+CATALOG_READY.then(() => {
+  const p = getProduct(params.get('id')) || PRODUCTS[0];
+  const cat = getCategory(p.category);
+  const off = discountPct(p);
+  let qty = 1;
+
+  document.title = `${p.name} · L&H Cosméticos`;
+  $('meta[name=description]').content = p.short;
+
+  const soon = !!p.comingSoon;
+  const canBuy = isBuyable(p);
+  const stockHTML = soon
+    ? '<span class="stock is-soon">Novidade em breve · avisamos você no lançamento</span>'
+    : p.stock <= 0
+      ? '<span class="stock is-out">Esgotado no momento</span>'
+      : p.stock <= 5
+      ? `<span class="stock is-low">Últimas ${p.stock} unidades em estoque</span>`
+      : '<span class="stock">Em estoque · pronta entrega</span>';
+
+  const installment = installmentValue(p.price);
+  const pix = p.price * (1 - STORE.pixDiscount);
+
+  const pyramid = p.notes
+    ? `<div class="pyramid">
+        <div class="pyramid__row"><span>Topo</span><p>${p.notes.top.join(', ')}</p></div>
+        <div class="pyramid__row"><span>Coração</span><p>${p.notes.heart.join(', ')}</p></div>
+        <div class="pyramid__row"><span>Fundo</span><p>${p.notes.base.join(', ')}</p></div>
+      </div>`
+    : '';
+  const specs = `<table class="specs">${Object.entries(p.specs).map(([k, v]) => `<tr><th>${k}</th><td>${v}</td></tr>`).join('')}</table>`;
+
+  $('#pdpRoot').innerHTML = `
+    <div class="pdp">
+      <div class="gallery ${p.images.length < 2 ? 'gallery--single' : ''}">
+        <div class="gallery__thumbs">
+          ${p.images.map((img, i) => `<button class="${i === 0 ? 'is-active' : ''}" data-thumb="${i}" aria-label="Ver imagem ${i + 1}"><img src="${IMG(img, 200)}" alt="" loading="lazy"></button>`).join('')}
+        </div>
+        <div class="gallery__main" id="galleryMain">
+          <div class="gallery__track" id="galleryTrack">
+            ${p.images.map((img, i) => `<div class="gallery__slide ${i === 0 ? 'is-active' : ''}"><img src="${IMG(img, 1200)}" ${srcsetAttr(img, '(max-width:900px) 100vw, 55vw')} alt="${escapeHTML(p.name)} — foto ${i + 1}" ${i ? 'loading="lazy"' : 'fetchpriority="high"'}></div>`).join('')}
+          </div>
+          <span class="gallery__hint">${ICONS.zoom}</span>
+          <div class="gallery__dots">${p.images.map((_, i) => `<span class="${i === 0 ? 'is-active' : ''}"></span>`).join('')}</div>
+        </div>
+      </div>
+
+      <div class="pdp__info">
+        <nav class="breadcrumb fade-seq" aria-label="Navegação">
+          <a href="index.html">Início</a><span aria-hidden="true">/</span>
+          <a href="catalogo.html?categoria=${cat.slug}">${cat.name}</a><span aria-hidden="true">/</span>
+          <span>${p.name}</span>
+        </nav>
+        <span class="pdp__brand fade-seq" style="animation-delay:.05s">${p.brand}</span>
+        <h1 class="fade-seq" style="animation-delay:.1s">${p.name}</h1>
+        <div class="pdp__vol fade-seq" style="animation-delay:.15s">${p.volume}</div>
+        <p class="pdp__short fade-seq" style="animation-delay:.2s">${p.short}</p>
+
+        <div class="pdp__price fade-seq" style="animation-delay:.25s">
+          <div class="price">
+            <span>${BRL(p.price)}</span>
+            ${p.oldPrice ? `<s>${BRL(p.oldPrice)}</s>` : ''}
+            ${off ? `<span class="off">−${off}%</span>` : ''}
+          </div>
+          <p class="pdp__installments">${STORE.installments > 1
+            ? `ou <b>${STORE.installments}x de ${BRL(installment)}</b>${STORE.interestRate ? '' : ' sem juros'} · <b>${BRL(pix)}</b> no Pix`
+            : `À vista no <b>Pix</b>${STORE.pixDiscount ? ` · ${Math.round(STORE.pixDiscount * 100)}% de desconto` : ''}`}</p>
+          ${stockHTML}
+        </div>
+
+        <div class="pdp__buy fade-seq" style="animation-delay:.3s">
+          <div class="qty qty--lg" aria-label="Quantidade">
+            <button type="button" id="qtyMinus" aria-label="Diminuir">−</button>
+            <input type="number" id="qtyInput" value="1" min="1" max="${Math.max(1, p.stock)}" aria-label="Quantidade">
+            <button type="button" id="qtyPlus" aria-label="Aumentar">+</button>
+          </div>
+          <button class="btn" id="addBtn" ${canBuy ? '' : 'disabled'}>${ICONS.bag} ${soon ? 'Em breve' : 'Adicionar à sacola'}</button>
+          <a class="btn btn--whatsapp" id="waBtn" target="_blank" rel="noopener">${ICONS.whatsapp} ${soon ? 'Quero ser avisada no lançamento' : p.stock <= 0 ? 'Avise-me pelo WhatsApp' : 'Comprar pelo WhatsApp'}</a>
+        </div>
+
+        <div class="pdp__perks fade-seq" style="animation-delay:.35s">
+          <div>${ICONS.truck}<span>Envio para todo o Brasil · Postagem em até ${SHIPPING.handlingDays || 1} dia útil</span></div>
+          <div>${ICONS.shield}<span>Produto original com nota fiscal</span></div>
+          <div>${ICONS.return}<span>Troca ou devolução em até 7 dias · <a href="entrega.html" style="text-decoration:underline;text-underline-offset:3px">Ver política</a></span></div>
+        </div>
+
+        <div class="pdp__ship fade-seq" style="animation-delay:.4s" id="pdpShip" data-shipcalc></div>
+
+        <div class="accordion">
+          <details open><summary>Descrição <i></i></summary><div class="accordion__content"><p>${p.description}</p></div></details>
+          ${p.notes ? `<details><summary>Notas olfativas <i></i></summary><div class="accordion__content">${pyramid}</div></details>` : ''}
+          <details><summary>Características <i></i></summary><div class="accordion__content">${specs}</div></details>
+          <details><summary>Modo de uso <i></i></summary><div class="accordion__content"><p>${p.howTo}</p></div></details>
+          <details><summary>Entrega e envio <i></i></summary><div class="accordion__content">
+            <p>Enviamos para todo o Brasil pelos Correios e transportadoras parceiras. Pedidos confirmados até as 14h são despachados no mesmo dia útil. Calcule o valor e o prazo para a sua região digitando o CEP logo acima.</p>
+            <p><a href="entrega.html" class="link-arrow">Política de entrega</a></p>
+          </div></details>
+        </div>
+      </div>
+    </div>`;
+
+  /* Faixa de notas olfativas */
+  if (p.notes) {
+    $('#notesBand').innerHTML = `
+      <section class="section notes-band">
+        <div class="container">
+          <div class="section-head section-head--center reveal">
+            <span class="eyebrow">Pirâmide olfativa</span>
+            <h2>A composição de <em>${p.name}</em></h2>
+          </div>
+          <div class="notes-band__grid">
+            ${[['Notas de topo', p.notes.top, 'A primeira impressão, nos minutos iniciais.'],
+               ['Notas de coração', p.notes.heart, 'A alma da fragrância, que se revela em seguida.'],
+               ['Notas de fundo', p.notes.base, 'O rastro que permanece na pele por horas.']]
+              .map(([t, n, d], i) => `<div class="notes-band__item reveal" style="--d:${i * 0.12}s"><span>${t}</span><h3>${n.join(' · ')}</h3><p>${d}</p></div>`).join('')}
+          </div>
+        </div>
+      </section>`;
+  }
+
+  /* Relacionados: mesma categoria primeiro, depois os demais */
+  const related = [
+    ...PRODUCTS.filter((x) => x.category === p.category && x.id !== p.id),
+    ...PRODUCTS.filter((x) => x.category !== p.category),
+  ].slice(0, 4);
+  $('#related').innerHTML = related.map((x, i) => productCard(x, { delay: i * 0.08 })).join('');
+
+  /* Quantidade + compra */
+  const qtyInput = $('#qtyInput');
+  const maxQty = Math.max(1, Math.min(p.stock, 99));
+  const setQty = (n) => {
+    qty = Math.max(1, Math.min(maxQty, Number(n) || 1));
+    qtyInput.value = qty;
+    updateWa();
+    const sc = $('#pdpShip'); if (sc && sc._shipRender) sc._shipRender();
+  };
+  const updateWa = () => {
+    const url = new URL(location.href);
+    const msg = soon
+      ? `Olá! Quero ser avisada(o) quando o ${p.name} (${p.volume}) chegar na loja.`
+      : p.stock <= 0
+      ? `Olá! Gostaria de ser avisada(o) quando o ${p.name} (${p.volume}) voltar ao estoque.`
+      : `Olá, L&H Cosméticos! Tenho interesse em comprar:\n\n• ${qty}x ${p.name} (${p.volume}) — ${BRL(p.price * qty)}${shipText()}\n\n${url.origin.startsWith('http') ? url.href : ''}`;
+    $$('#waBtn, #stickyWa').forEach((a) => (a.href = waLink(msg.trim())));
+  };
+  const shipText = () => {
+    const s = Shipping.selected(qty, p.price * qty);
+    return s && !s.pending ? `\nFrete ${s.name} (CEP ${s.cepLabel}): ${s.price ? BRL(s.price) : 'Grátis'} · ${s.days} dias úteis\nTotal: ${BRL(p.price * qty + s.price)}` : '';
+  };
+  mountShipCalc($('#pdpShip'), { getUnits: () => qty, getSubtotal: () => p.price * qty });
+  document.addEventListener('shipping:change', () => updateWa());
+  $('#qtyMinus').onclick = () => setQty(qty - 1);
+  $('#qtyPlus').onclick = () => setQty(qty + 1);
+  qtyInput.onchange = () => setQty(qtyInput.value);
+  $('#addBtn').onclick = () => addToCart(p.id, qty);
+
+  /* Barra fixa (mobile) */
+  $('#stickyBuy').innerHTML = `
+    <div class="sticky-buy__info"><strong>${p.name}</strong><span>${BRL(p.price)}</span></div>
+    <a class="btn btn--whatsapp" id="stickyWa" target="_blank" rel="noopener" aria-label="Comprar pelo WhatsApp">${ICONS.whatsapp}</a>
+    <button class="btn" id="stickyAdd" ${canBuy ? '' : 'disabled'}>${soon ? 'Em breve' : 'Adicionar'}</button>`;
+  $('#stickyAdd').onclick = () => addToCart(p.id, qty);
+  updateWa();
+  if (matchMedia('(max-width: 900px)').matches) {
+    document.body.classList.add('has-sticky-buy');
+    const buy = $('.pdp__buy');
+    new IntersectionObserver(([e]) => {
+      $('#stickyBuy').classList.toggle('is-visible', !e.isIntersecting && e.boundingClientRect.top < 0);
+    }).observe(buy);
+  }
+
+  /* Galeria */
+  const main = $('#galleryMain');
+  const track = $('#galleryTrack');
+  const slides = $$('.gallery__slide');
+  const thumbs = $$('[data-thumb]');
+  const dots = $$('.gallery__dots span');
+  let current = 0;
+  const go = (i) => {
+    current = (i + slides.length) % slides.length;
+    track.style.transform = `translateX(-${current * 100}%)`;
+    slides.forEach((s, k) => s.classList.toggle('is-active', k === current));
+    thumbs.forEach((t, k) => t.classList.toggle('is-active', k === current));
+    dots.forEach((d, k) => d.classList.toggle('is-active', k === current));
+  };
+  thumbs.forEach((t) => t.addEventListener('click', () => go(Number(t.dataset.thumb))));
+
+  // Zoom ao passar o mouse (desktop)
+  const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
+  if (fine) {
+    main.addEventListener('mousemove', (e) => {
+      const r = main.getBoundingClientRect();
+      const img = slides[current].querySelector('img');
+      img.style.transformOrigin = `${((e.clientX - r.left) / r.width) * 100}% ${((e.clientY - r.top) / r.height) * 100}%`;
+      main.classList.add('is-zooming');
+    });
+    main.addEventListener('mouseleave', () => main.classList.remove('is-zooming'));
+  }
+
+  // Swipe (mobile)
+  let startX = null, moved = false;
+  main.addEventListener('touchstart', (e) => { startX = e.touches[0].clientX; moved = false; }, { passive: true });
+  main.addEventListener('touchmove', (e) => { if (startX !== null && Math.abs(e.touches[0].clientX - startX) > 10) moved = true; }, { passive: true });
+  main.addEventListener('touchend', (e) => {
+    if (startX === null) return;
+    const dx = e.changedTouches[0].clientX - startX;
+    if (Math.abs(dx) > 40) go(current + (dx < 0 ? 1 : -1));
+    startX = null;
+  });
+  main.addEventListener('click', () => { if (!moved) openLightbox(current); });
+
+  /* Lightbox */
+  const lb = $('#lightbox');
+  const lbImg = $('#lbImg');
+  $('#lbClose').innerHTML = ICONS.close;
+  $('#lbPrev').innerHTML = ICONS.arrowL;
+  $('#lbNext').innerHTML = ICONS.arrowR;
+  let lbIndex = 0;
+  const showLb = (i) => {
+    lbIndex = (i + p.images.length) % p.images.length;
+    lbImg.classList.remove('is-zoomed');
+    lbImg.src = IMG(p.images[lbIndex], 1800);
+    lbImg.alt = `${p.name} — foto ${lbIndex + 1}`;
+    $('#lbCount').textContent = `${lbIndex + 1} / ${p.images.length}`;
+  };
+  function openLightbox(i) {
+    showLb(i);
+    lb.classList.add('is-open');
+    lb.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('no-scroll');
+  }
+  const closeLb = () => {
+    lb.classList.remove('is-open');
+    lb.setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('no-scroll');
+    go(lbIndex);
+  };
+  const single = p.images.length < 2;
+  $('#lbPrev').hidden = $('#lbNext').hidden = single;
+  $('#lbPrev').onclick = () => showLb(lbIndex - 1);
+  $('#lbNext').onclick = () => showLb(lbIndex + 1);
+  $('#lbClose').onclick = closeLb;
+  lbImg.onclick = (e) => { e.stopPropagation(); lbImg.classList.toggle('is-zoomed'); };
+  lb.addEventListener('click', (e) => { if (e.target === lb) closeLb(); });
+  document.addEventListener('keydown', (e) => {
+    if (!lb.classList.contains('is-open')) return;
+    if (e.key === 'Escape') closeLb();
+    if (e.key === 'ArrowLeft') showLb(lbIndex - 1);
+    if (e.key === 'ArrowRight') showLb(lbIndex + 1);
+  });
+  let lbStart = null;
+  lb.addEventListener('touchstart', (e) => (lbStart = e.touches[0].clientX), { passive: true });
+  lb.addEventListener('touchend', (e) => {
+    if (lbStart === null) return;
+    const dx = e.changedTouches[0].clientX - lbStart;
+    if (Math.abs(dx) > 50) showLb(lbIndex + (dx < 0 ? 1 : -1));
+    lbStart = null;
+  });
+});
