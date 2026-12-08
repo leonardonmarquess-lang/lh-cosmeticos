@@ -80,7 +80,7 @@ CATALOG_READY.then(() => {
 
         <div class="pdp__perks fade-seq" style="animation-delay:.35s">
           <div>${ICONS.truck}<span>Envio para todo o Brasil · Postagem em até ${SHIPPING.handlingDays || 1} dia útil</span></div>
-          <div>${ICONS.shield}<span>Produto original com nota fiscal</span></div>
+          <div>${ICONS.shield}<span>Produto importado original</span></div>
           <div>${ICONS.return}<span>Troca ou devolução em até 7 dias · <a href="entrega.html" style="text-decoration:underline;text-underline-offset:3px">Ver política</a></span></div>
         </div>
 
