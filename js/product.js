@@ -1,17 +1,6 @@
 /* Página de produto */
 CATALOG_READY.then(() => {
-  const p = getProduct(params.get('id'));
-  // Link antigo ou de produto retirado do site: avisa em vez de mostrar outro produto
-  if (!p) {
-    document.title = 'Produto indisponível · L&H Cosméticos';
-    $('#pdpRoot').innerHTML = `
-      <div class="empty" style="padding:72px 0;text-align:center">
-        <h3>Este produto não está mais disponível</h3>
-        <p>Ele pode ter saído da loja ou o link está incompleto.</p>
-        <a href="catalogo.html" class="btn" style="margin-top:12px">Ver produtos disponíveis</a>
-      </div>`;
-    return;
-  }
+  const p = getProduct(params.get('id')) || PRODUCTS[0];
   const cat = getCategory(p.category);
   const off = discountPct(p);
   let qty = 1;
@@ -85,13 +74,13 @@ CATALOG_READY.then(() => {
             <input type="number" id="qtyInput" value="1" min="1" max="${Math.max(1, p.stock)}" aria-label="Quantidade">
             <button type="button" id="qtyPlus" aria-label="Aumentar">+</button>
           </div>
-          <button class="btn" id="addBtn" ${canBuy ? '' : 'disabled'}>${ICONS.bag} ${soon ? 'Em breve' : 'Comprar'}</button>
+          <button class="btn" id="addBtn" ${canBuy ? '' : 'disabled'}>${ICONS.bag} ${soon ? 'Em breve' : 'Adicionar à sacola'}</button>
           <a class="btn btn--whatsapp" id="waBtn" target="_blank" rel="noopener">${ICONS.whatsapp} ${soon ? 'Quero ser avisada no lançamento' : p.stock <= 0 ? 'Avise-me pelo WhatsApp' : 'Comprar pelo WhatsApp'}</a>
         </div>
 
         <div class="pdp__perks fade-seq" style="animation-delay:.35s">
           <div>${ICONS.truck}<span>Envio para todo o Brasil · Postagem em até ${SHIPPING.handlingDays || 1} dia útil</span></div>
-          <div>${ICONS.shield}<span>Produto importado original</span></div>
+          <div>${ICONS.shield}<span>Produto original com nota fiscal</span></div>
           <div>${ICONS.return}<span>Troca ou devolução em até 7 dias · <a href="entrega.html" style="text-decoration:underline;text-underline-offset:3px">Ver política</a></span></div>
         </div>
 
@@ -169,7 +158,7 @@ CATALOG_READY.then(() => {
   $('#stickyBuy').innerHTML = `
     <div class="sticky-buy__info"><strong>${p.name}</strong><span>${BRL(p.price)}</span></div>
     <a class="btn btn--whatsapp" id="stickyWa" target="_blank" rel="noopener" aria-label="Comprar pelo WhatsApp">${ICONS.whatsapp}</a>
-    <button class="btn" id="stickyAdd" ${canBuy ? '' : 'disabled'}>${soon ? 'Em breve' : 'Comprar'}</button>`;
+    <button class="btn" id="stickyAdd" ${canBuy ? '' : 'disabled'}>${soon ? 'Em breve' : 'Adicionar'}</button>`;
   $('#stickyAdd').onclick = () => addToCart(p.id, qty);
   updateWa();
   if (matchMedia('(max-width: 900px)').matches) {

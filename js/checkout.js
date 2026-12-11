@@ -106,14 +106,6 @@ CATALOG_READY.then(() => {
       toast('Preencha os campos obrigatórios para continuar.');
       return;
     }
-    const data = Object.fromEntries(new FormData(form));
-    const phone = String(data.telefone || '').replace(/\D/g, '');
-    if (phone.length < 10 || phone.length > 13) {
-      const el = form.elements.telefone;
-      if (el) el.focus();
-      toast('Confira o seu WhatsApp: digite o DDD e o número, por exemplo (14) 99999-9999.');
-      return;
-    }
     const sel = Shipping.selected(units, subtotal);
     if (sel && sel.pending) { toast('Aguarde um instante: estamos calculando o frete.'); return; }
     if (!sel) {
@@ -121,12 +113,6 @@ CATALOG_READY.then(() => {
       toast('Calcule o frete com o seu CEP para continuar.');
       return;
     }
-    // O CEP do endereço precisa ser o mesmo usado no cálculo do frete
-    if (Shipping.clean(data.cep) !== sel.cep) {
-      $('#checkoutShip input').focus();
-      toast(`O CEP do endereço é diferente do CEP do frete (${sel.cepLabel}). Calcule o frete de novo com o CEP certo.`);
-      return;
-    }
-    submitOrder(data);
+    submitOrder(Object.fromEntries(new FormData(form)));
   });
 });
