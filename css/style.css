@@ -7,8 +7,11 @@
 :root {
   /* ---- Paleta da identidade ---- */
   --marfim: #FAF6F1;      /* fundo principal */
-  --nude: #E8D5CC;        /* blocos, cards, fundo das fotos */
-  --nude-suave: #F2E7E1;  /* nude mais leve (faixas alternadas, topo) */
+  --nude: #E6DCCF;        /* areia: blocos e detalhes (antes nude rosado #E8D5CC) */
+  --nude-suave: #EFE8DF;  /* areia clara: faixas alternadas (antes #F2E7E1) */
+  --cacau: #3B2C28;       /* topo e rodapé escuros */
+  --cacau-texto: #EDE3D7; /* texto claro sobre o cacau */
+  --dourado-claro: #D9B97E; /* títulos e ícones sobre o cacau */
   --texto: #1C1819;       /* textos e títulos */
   --champanhe: #B8975E;   /* só detalhes finos: linhas, ícones, selo */
   --rose: #DB6B89;        /* rosa claro e vivo: botões principais (texto branco em negrito) */
@@ -946,6 +949,8 @@ h1 em, h2 em, .display em { font-family: inherit; font-weight: inherit; backgrou
 .cart-count { background: var(--texto); color: var(--marfim); font-weight: 500; animation: none; }
 .catnav a { font-size: 15px; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--text-2); }
 .catnav a::after { height: 1px; bottom: 9px; background: var(--champanhe); }
+/* Menu de categorias: maiúsculas em negrito, na mesma letra clássica do "VICTORIA'S SECRET" do carrossel */
+.catnav a { font-family: 'Cinzel', var(--serif); font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; font-size: 14px; color: var(--texto); }
 /* Menu de categorias e faixas de produtos: rolam só para o lado (antes "soltavam" para cima e para baixo) */
 .catnav .container, .rail { overflow-y: hidden; overscroll-behavior-x: contain; }
 .catnav .container { height: 52px; }
@@ -957,6 +962,11 @@ h1 em, h2 em, .display em { font-family: inherit; font-weight: inherit; backgrou
 
 /* ---------- Faixas e seções ---------- */
 .showcase__media { background: var(--nude); }
+/* Foto de entrada mais baixa no computador: os produtos aparecem com menos rolagem.
+   O corte tira só a parte de cima (brilho) e de baixo (pedestal), sem cortar os produtos. */
+@media (min-width: 901px) {
+  .showcase__media img { height: auto; aspect-ratio: 12 / 5; max-height: 640px; object-fit: cover; object-position: 50% 62%; }
+}
 .showcase__media img, .showcase__text > *, .showcase__ctas { animation: none; }
 .showcase__text .eyebrow::before { background: var(--champanhe); }
 .showcase__text .display { font-size: clamp(36px, 4.4vw, 58px); }
@@ -1083,6 +1093,9 @@ h1 em, h2 em, .display em { font-family: inherit; font-weight: inherit; backgrou
 .field input:focus, .field textarea:focus, .field select:focus, .shipcalc__row input:focus, .club input:focus, .searchbox:focus-within { border-color: var(--texto); }
 
 #resultCount, .filter-toggle { white-space: nowrap; }
+/* Checkout: endereço (largo) e número (estreito) lado a lado, também no celular */
+.form__row.form__row--address { grid-template-columns: minmax(0, 1fr) 96px; gap: 12px; }
+.field__optional { font-weight: 400; color: var(--muted); }
 
 /* Ajustes finos de tamanho e peso */
 .line-item__top > .line-item__name { font-weight: 700; font-size: 16px !important; }
@@ -1093,7 +1106,9 @@ h1 em, h2 em, .display em { font-family: inherit; font-weight: inherit; backgrou
 .pay-option small { font-size: 15px; }
 
 /* ---------- Movimento: sem animação de entrada ---------- */
-.reveal, .reveal-img, .fade-seq { opacity: 1 !important; transform: none !important; animation: none !important; transition: none !important; }
+.reveal, .reveal-img, .fade-seq { opacity: 1 !important; animation: none !important; }
+.reveal:not(.card):not(.feature), .reveal-img, .fade-seq { transform: none !important; transition: none !important; }
+.card.reveal, .feature.reveal { transform: none; }
 [data-parallax] { transform: none !important; }
 
 /* ---------- WhatsApp ---------- */
@@ -1112,6 +1127,37 @@ h1 em, h2 em, .display em { font-family: inherit; font-weight: inherit; backgrou
   body.has-sticky-buy .wa-float { bottom: calc(var(--wa-bottom) + 76px); }
   .toast { bottom: calc(var(--wa-bottom, 16px) + 66px); }
   .showcase__ctas .btn--whatsapp { display: none; }
+}
+/* Paleta neutra: topo e rodapé em cacau com dourado, fundos em areia; o rosa fica só nos botões e destaques */
+.topbar { background: var(--cacau); color: var(--cacau-texto); border-bottom: 0; }
+.topbar a, .topbar span { color: var(--cacau-texto); }
+.topbar svg, .topbar .wa-ico { color: var(--dourado-claro); }
+.topbar a:hover { color: #fff; }
+.header { background: rgba(241, 235, 227, 0.97); border-bottom-color: rgba(28, 24, 25, 0.10); }
+.catnav { background: transparent; }
+.search-panel, .mobile-menu { background: #F1EBE3; }
+.searchbox, .header .searchbox { background: rgba(255, 255, 255, 0.6); }
+.footer { background: var(--cacau); color: var(--cacau-texto); border-top: 0; }
+.footer a, .footer p, .footer__bottom, .footer span { color: var(--cacau-texto); }
+.footer a:hover { color: #fff; }
+.footer h4 { color: var(--dourado-claro); }
+.footer .logo__name { color: #F7F1EA; }
+.footer .logo__sub { color: var(--cacau-texto); }
+.footer .socials a { border-color: rgba(237, 227, 215, 0.35); color: var(--cacau-texto); }
+.footer .socials a:hover { border-color: var(--dourado-claro); color: var(--dourado-claro); }
+.footer__bottom { border-top-color: rgba(237, 227, 215, 0.18); }
+.footer .payments .pay-badge { box-shadow: 0 0 0 1px rgba(237, 227, 215, 0.3); }
+/* Selo do Pix no rodapé */
+.payments { align-items: center; gap: 10px; }
+.payments .payments__label { border: 0; padding: 0; margin-right: 4px; font-size: 14px; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--dourado-claro); }
+.payments .pay-badge { display: inline-flex; line-height: 0; border: 0; padding: 0; border-radius: 5px; box-shadow: 0 2px 6px rgba(28, 24, 25, 0.12); }
+.pay-badge svg { display: block; }
+
+/* Celular: só o ícone do WhatsApp, num botão redondo (o texto fica só para leitores de tela) */
+@media (max-width: 900px) {
+  .wa-float { width: 56px; height: 56px; padding: 0; border-radius: 50%; gap: 0; }
+  .wa-float svg { width: 28px; height: 28px; }
+  .wa-float__tip { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 }
 /* iPhone (Safari): a barra de endereço flutua sobre o rodapé da página; o botão sobe para ficar acima dela */
 @supports (-webkit-touch-callout: none) {
@@ -1148,6 +1194,164 @@ h1 em, h2 em, .display em { font-family: inherit; font-weight: inherit; backgrou
   .showcase__ctas { grid-template-columns: 1fr; }
   /* Campo de e-mail do Clube: no celular ficava achatado */
   .club input { flex: none; height: 52px; }
+}
+
+/* ---------- Cartões arredondados com destaque ao passar o mouse / tocar ---------- */
+.card, .feature { border-radius: 18px; overflow: hidden; border: 1px solid var(--line); background: var(--marfim);
+  transition: transform 0.3s var(--ease-out), border-color 0.3s, box-shadow 0.3s; }
+/* Foto em um quadro arredondado, com respiro em volta */
+.card__media { margin: 10px 10px 0; border-radius: 12px; overflow: hidden; }
+.feature__media { border-radius: 12px; overflow: hidden; }
+.card__name { transition: color 0.3s; }
+/* Botões e selos com cantos arredondados */
+.card__actions .btn, .card__add, .feature .btn { border-radius: 10px; }
+.badge { border-radius: 6px; }
+/* Destaque: cresce um pouquinho, borda rosa, sombra leve e o nome fica rosa */
+@media (hover: hover) {
+  .card:hover, .card.reveal.is-in:hover, .feature:hover, .feature.reveal.is-in:hover { transform: translateY(-4px) scale(1.015); border-color: var(--rose); box-shadow: 0 14px 30px rgba(219, 107, 137, 0.16); }
+  .card:hover .card__name, .feature:hover .feature__body h3 { color: var(--rose-texto); }
+}
+/* No celular: o mesmo destaque enquanto o dedo está no cartão */
+.card:active, .card:focus-within, .card.reveal.is-in:active, .card.reveal.is-in:focus-within { transform: scale(1.015); border-color: var(--rose); box-shadow: 0 10px 24px rgba(219, 107, 137, 0.16); }
+.card:active .card__name, .card:focus-within .card__name { color: var(--rose-texto); }
+.card__name:hover { text-decoration: none; }
+/* A faixa de produtos precisa de espaço para o cartão crescer sem ser cortado */
+.rail { padding-top: 8px; padding-bottom: 16px; }
+
+/* ---------- Entrada: carrossel com 2 banners (rola para o lado) ----------
+   Foto dos produtos à esquerda (recorte das artes) e texto no próprio site à direita,
+   nas cores da L&H. Artes usadas:
+   - img/banner-body-splash.webp (2000x667): faixa colorida de y=150 a 585; produtos de x=0 a ~960
+   - img/banners-entrada.webp (2000x710): banner de skincare de y=375 a 710; produtos de x=0 a ~980
+   O recorte é feito com background-size pela altura e background-position:
+   posição-y = início da faixa / (altura da imagem - altura da faixa). */
+.hero-carousel { position: relative; background: var(--hero-bg, #F4EEE7); }
+.hero-track { display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scroll-behavior: smooth;
+  overscroll-behavior-x: contain; scrollbar-width: none; }
+.hero-track::-webkit-scrollbar { display: none; }
+.hero-slide { flex: 0 0 100%; scroll-snap-align: start; scroll-snap-stop: always; display: grid; grid-template-columns: 48% 52%;
+  align-items: center; color: inherit; text-decoration: none; aspect-ratio: 2000 / 435; max-height: 600px; background: var(--hero-bg, #F4EEE7); }
+.hero-slide__art { height: 100%; width: 100%; background-repeat: no-repeat;
+  -webkit-mask-image: linear-gradient(to right, #000 82%, transparent); mask-image: linear-gradient(to right, #000 82%, transparent); }
+.hero-slide--splash .hero-slide__art { background-image: url('../img/banner-body-splash.webp'); background-size: auto 153.3%; background-position: 0 64.7%; }
+.hero-slide--skin .hero-slide__art { background-image: url('../img/banners-entrada.webp'); background-size: auto 211.9%; background-position: 11.9% 100%; }
+.hero-slide__text { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; padding: 12px 6% 34px 2%; }
+.hero-slide__brand { font-family: var(--serif); font-weight: 500; font-size: clamp(22px, 2.4vw, 40px); letter-spacing: 0.08em; text-transform: uppercase; color: var(--texto); line-height: 1; }
+.hero-slide__title { font-family: var(--serif); font-style: italic; font-weight: 600; font-size: clamp(34px, 4.4vw, 72px); line-height: 1.02; color: var(--rose); }
+.hero-slide__sub { font-size: clamp(13px, 1.1vw, 17px); font-weight: 500; letter-spacing: 0.16em; text-transform: uppercase; color: var(--texto); max-width: 44ch; }
+.hero-slide__line { width: min(70%, 420px); height: 1px; background: var(--rose); position: relative; margin: 6px 0; }
+.hero-slide__line::after { content: ''; position: absolute; left: 50%; top: 50%; width: 9px; height: 9px; background: var(--rose); transform: translate(-50%, -50%) rotate(45deg); box-shadow: 0 0 0 6px var(--hero-bg, #F4EEE7); }
+.hero-slide__btn { margin-top: 6px; display: inline-flex; align-items: center; gap: 12px; background: var(--rose); color: #fff; font-weight: 700;
+  font-size: clamp(15px, 1.3vw, 20px); letter-spacing: 0.05em; text-transform: uppercase; padding: 0.85em 2.2em; border-radius: 999px;
+  box-shadow: 0 8px 20px rgba(219, 107, 137, 0.28); transition: background-color 0.25s, transform 0.25s; }
+.hero-slide:hover .hero-slide__btn { background: var(--rose-escuro); transform: translateY(-1px); }
+.hero-slide:focus-visible { outline: 2px solid var(--texto); outline-offset: -4px; }
+/* Setas (computador) e bolinhas */
+.hero-nav { position: absolute; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; border-radius: 50%; border: 0;
+  background: rgba(255, 255, 255, 0.85); color: var(--texto); font-size: 26px; line-height: 1; cursor: pointer; display: grid; place-items: center;
+  box-shadow: 0 4px 14px rgba(28, 24, 25, 0.1); transition: background-color 0.25s; }
+.hero-nav:hover { background: #fff; }
+.hero-nav--prev { left: 16px; }
+.hero-nav--next { right: 16px; }
+.hero-dots { position: absolute; left: 48%; right: 0; bottom: 12px; display: flex; justify-content: center; gap: 8px; }
+.hero-dots button { width: 9px; height: 9px; padding: 0; border: 0; border-radius: 999px; background: rgba(28, 24, 25, 0.22); cursor: pointer; transition: width 0.3s, background-color 0.3s; }
+.hero-dots button[aria-current="true"] { width: 26px; background: var(--rose); }
+
+/* Celular: foto dos produtos em cima e texto embaixo; arrasta para o lado para trocar */
+@media (max-width: 700px) {
+  .hero-slide { grid-template-columns: 1fr; aspect-ratio: auto; max-height: none; align-content: start; }
+  .hero-slide__art { aspect-ratio: 2.3; height: auto; }
+  .hero-slide--skin .hero-slide__art { background-position: 9% 100%; }
+  .hero-slide__text { padding: 12px 20px 40px; gap: 8px; }
+  .hero-slide__brand { font-size: 20px; }
+  .hero-slide__title { font-size: 34px; }
+  .hero-slide__sub { font-size: 13px; letter-spacing: 0.06em; }
+  .hero-slide__btn { font-size: 16px; }
+  .hero-nav { display: none; }
+  .hero-dots { left: 0; }
+  .hero-slide--splash .hero-slide__art { aspect-ratio: 2.2; }
+  .hero-slide__art { -webkit-mask-image: linear-gradient(to right, #000 88%, transparent); mask-image: linear-gradient(to right, #000 88%, transparent); }
+  .hero-slide__sub { max-width: 36ch; }
+}
+
+/* Faixa de vantagens: um bloco próprio, arredondado, separado do carrossel,
+   com as 4 vantagens preenchendo o bloco inteiro */
+.perks { background: transparent; border-bottom: 0; padding: clamp(18px, 2.5vw, 32px) 0 0; }
+.perks .container { width: calc(100% - 2 * var(--gutter)); max-width: calc(var(--container) - 2 * var(--gutter)); padding: 0;
+  grid-template-columns: repeat(4, 1fr); background: var(--nude-suave); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+.perks .perk { padding: 11px 16px; gap: 10px; border-top: 0; line-height: 1.35; }
+.perks .perk + .perk { border-left: 1px solid var(--line); padding-left: 16px; }
+.perks .perk svg { width: 20px; height: 20px; }
+.perks .perk strong { font-size: 14px; }
+.perks .perk span { font-size: 13px; }
+@media (max-width: 1100px) {
+  /* Telas médias: continua com 4 lado a lado, ícone em cima e texto centralizado */
+  .perks .container { grid-template-columns: repeat(4, 1fr); }
+  .perks .perk { flex-direction: column; text-align: center; gap: 3px; padding: 9px 8px; }
+  .perks .perk:nth-child(3) { border-left: 1px solid var(--line); padding-left: 8px; }
+  .perks .perk:nth-child(n+3) { border-top: 0; }
+  .perks .perk svg { width: 18px; height: 18px; }
+  .hero-slide { padding: 0 34px; gap: 20px; }
+  .hero-nav { width: 34px; height: 34px; font-size: 20px; }
+  .hero-nav--prev { left: 6px; }
+  .hero-nav--next { right: 6px; }
+}
+@media (max-width: 700px) {
+  /* Celular: 2 x 2, com as linhas fechando o bloco */
+  .perks .container { grid-template-columns: repeat(2, 1fr); }
+  .perks .perk:nth-child(3) { border-left: 0; }
+  .perks .perk:nth-child(n+3) { border-top: 1px solid var(--line); }
+  .perks .perk { padding: 9px 6px; }
+  .perks .perk strong { font-size: 13px; }
+  .perks .perk span { font-size: 12px; }
+  .perks { padding-top: 14px; }
+}
+
+/* Carrossel, versão 2: tipografia da arte original (letra clássica + cursiva),
+   cores da foto mais suaves, e no computador foto e texto juntos e centralizados. */
+.hero-slide__brand { font-family: 'Cinzel', var(--serif); font-weight: 500; letter-spacing: 0.06em; }
+.hero-slide__title { font-family: 'Great Vibes', var(--serif); font-style: normal; font-weight: 400; line-height: 1.05; letter-spacing: 0; }
+.hero-slide__sub { font-family: var(--sans); font-weight: 500; }
+.hero-slide__art { filter: saturate(0.8) brightness(1.03); }
+@media (min-width: 701px) {
+  .hero-slide { display: flex; justify-content: center; align-items: center; gap: clamp(16px, 3vw, 56px);
+    aspect-ratio: auto; max-height: none; height: clamp(260px, 22vw, 400px); padding: 0 clamp(56px, 6vw, 90px); }
+  /* A foto nunca fica maior que o tamanho original da arte: sem borrão */
+  .hero-slide__art { flex: 0 0 auto; height: 100%; width: auto; aspect-ratio: 960 / 435;
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 7%, #000 85%, transparent); mask-image: linear-gradient(to right, transparent, #000 7%, #000 85%, transparent); }
+  .hero-slide--skin .hero-slide__art { height: min(100%, 340px); aspect-ratio: 737 / 335; align-self: flex-end;
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 7%, #000 85%, transparent), linear-gradient(to bottom, transparent, #000 14%);
+    -webkit-mask-composite: source-in; mask-image: linear-gradient(to right, transparent, #000 7%, #000 85%, transparent), linear-gradient(to bottom, transparent, #000 14%); mask-composite: intersect; }
+  .hero-slide__text { flex: 0 1 600px; padding: 0 0 26px; gap: 6px; }
+  .hero-slide__brand { font-size: clamp(18px, 1.9vw, 34px); }
+  .hero-slide__title { font-size: clamp(40px, 3.6vw, 66px); }
+  .hero-slide__sub { font-size: clamp(12px, 0.95vw, 16px); letter-spacing: 0.16em; }
+  .hero-slide__btn { font-size: clamp(14px, 1.1vw, 18px); }
+  /* Skincare enquadrado como o Body Splash: grupo inteiro (flores, pedestal, potes e caixa), sem ampliar */
+  /* Enquadra de x≈60 a 1000 da arte: menos flor na esquerda e o sérum da direita inteiro, fora do degradê */
+  .hero-slide--skin .hero-slide__art { height: min(88%, 335px); aspect-ratio: 940 / 335; align-self: center;
+    background-size: auto 211.9%; background-position: 5.7% 100%;
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 5%, #000 93%, transparent); -webkit-mask-composite: source-over;
+    mask-image: linear-gradient(to right, transparent, #000 5%, #000 93%, transparent); mask-composite: add; }
+  /* A foto se ajusta à largura e sempre sobram ~380px para o texto (sem espremer em telas médias) */
+  .hero-slide--splash .hero-slide__art { height: auto; width: min(calc(100% - 380px), 2.2 * clamp(260px, 22vw, 400px)); }
+  .hero-slide--skin .hero-slide__art { height: auto; width: min(calc(100% - 380px), 2.47 * clamp(260px, 22vw, 400px), 940px); }
+  .hero-slide__text { flex: 1 1 360px; max-width: 600px; }
+  .hero-dots { left: 50%; right: auto; transform: translateX(-50%); bottom: 10px; padding: 5px 8px; border-radius: 999px; background: rgba(244, 238, 231, 0.85); }
+}
+@media (max-width: 700px) {
+  /* Foto do celular com bordas esfumadas (laterais e embaixo), sem "retângulo" rosado sobre a areia */
+  .hero-slide .hero-slide__art, .hero-slide--skin .hero-slide__art {
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent), linear-gradient(to bottom, transparent, #000 8%, #000 82%, transparent);
+    -webkit-mask-composite: source-in;
+    mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent), linear-gradient(to bottom, transparent, #000 8%, #000 82%, transparent);
+    mask-composite: intersect; }
+  .hero-slide__title { font-size: 33px !important; }
+  .catnav a { font-size: 14px; }
+  /* Skincare no celular: enquadra dos potes até o sérum (x≈110 a 950 da arte), com menos flor e o sérum inteiro */
+  .hero-slide--skin .hero-slide__art { aspect-ratio: 2.5; background-position: 9.5% 100%; }
+  .hero-slide__brand { font-size: 18px; }
+  .hero-slide__title { font-size: 38px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
