@@ -695,6 +695,9 @@ body.has-sticky-buy .wa-float { bottom: 92px; }
   .grid-products, .grid-products--catalog { grid-template-columns: repeat(2, 1fr); gap: 10px; }
   .rail { grid-auto-columns: 62%; gap: 12px; }
   .rail-btn { display: none; }
+  /* iPhone: com encaixe obrigatório, arrastar para baixo em cima dos cartões
+     "prendia" na faixa. Encaixe suave + gesto vertical liberado para a página. */
+  .rail { scroll-snap-type: x proximity; overscroll-behavior-x: contain; touch-action: pan-x pan-y; -webkit-overflow-scrolling: touch; }
   .card__body { padding: 12px 12px 14px; }
   .card__name { font-size: 13.5px; }
   .card__brand { font-size: 10px; }
@@ -845,3 +848,8 @@ body.has-sticky-buy .wa-float { bottom: 92px; }
 .order-ready p { color: var(--text-2); margin: 0 0 6px; }
 .order-ready__send { min-height: 56px; font-size: 14px; }
 .order-ready__back { font-size: 14px; color: var(--gold-light); text-decoration: underline; text-underline-offset: 3px; }
+
+/* iPhone: campos com menos de 16px fazem a tela dar zoom ao tocar. No celular, todos ficam com 16px. */
+@media (max-width: 900px) {
+  input:not([type=radio]):not([type=checkbox]), select, textarea { font-size: 16px !important; }
+}
