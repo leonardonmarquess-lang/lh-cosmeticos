@@ -43,7 +43,7 @@ CATALOG_READY.then(() => {
   const featureCard = (p) => {
     const url = `produto.html?id=${p.id}`;
     const action = isBuyable(p)
-      ? `<button class="btn" data-add="${p.id}">${ICONS.bag} Adicionar à sacola</button>`
+      ? `<button class="btn" data-add="${p.id}" data-buy>${ICONS.bag} Comprar</button>`
       : `<a class="btn" href="${url}">${p.comingSoon ? 'Quero ser avisada' : 'Avise-me'}</a>`;
     return `
       <article class="feature reveal">

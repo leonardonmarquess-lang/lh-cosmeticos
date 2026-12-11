@@ -42,7 +42,7 @@ const srcset = (id) => (isRemote(id) ? [480, 800, 1200].map((w) => `${IMG(id, w)
 const srcsetAttr = (id, sizes) => (isRemote(id) ? `srcset="${srcset(id)}" sizes="${sizes}"` : '');
 const LOGO = (size = '') => `
   <img class="logo__mark" src="img/logo-mark.svg" alt="" ${size}>
-  <span class="logo__text"><span class="logo__name">L&amp;H</span><span class="logo__sub">COSMÉTICOS</span></span>`;
+  <span class="logo__text"><span class="logo__name">L&amp;H</span><span class="logo__sub">Cosméticos</span></span>`;
 const installmentHTML = (price) =>
   STORE.installments > 1
     ? `<span class="installment">ou ${STORE.installments}x de <b>${BRL(installmentValue(price))}</b>${STORE.interestRate ? '' : ' sem juros'}</span>`
@@ -680,7 +680,8 @@ document.addEventListener('click', (e) => {
   if (t === null) { if (e.target.id === 'overlay') close(); return; }
   if (t.dataset.open) { e.preventDefault(); open(t.dataset.open); }
   else if (t.hasAttribute('data-close')) close();
-  else if (t.dataset.add) { e.preventDefault(); addToCart(t.dataset.add, 1, { openDrawer: false }); }
+  // "Comprar" (data-buy) abre a sacola; o botão pequeno de sacola só avisa
+  else if (t.dataset.add) { e.preventDefault(); addToCart(t.dataset.add, 1, { openDrawer: 'buy' in t.dataset }); }
   else if (t.dataset.qty) {
     const line = Cart.read().find((l) => l.id === t.dataset.qty);
     const p = getProduct(t.dataset.qty);

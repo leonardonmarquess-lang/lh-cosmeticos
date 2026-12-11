@@ -85,7 +85,7 @@ CATALOG_READY.then(() => {
             <input type="number" id="qtyInput" value="1" min="1" max="${Math.max(1, p.stock)}" aria-label="Quantidade">
             <button type="button" id="qtyPlus" aria-label="Aumentar">+</button>
           </div>
-          <button class="btn" id="addBtn" ${canBuy ? '' : 'disabled'}>${ICONS.bag} ${soon ? 'Em breve' : 'Adicionar à sacola'}</button>
+          <button class="btn" id="addBtn" ${canBuy ? '' : 'disabled'}>${ICONS.bag} ${soon ? 'Em breve' : 'Comprar'}</button>
           <a class="btn btn--whatsapp" id="waBtn" target="_blank" rel="noopener">${ICONS.whatsapp} ${soon ? 'Quero ser avisada no lançamento' : p.stock <= 0 ? 'Avise-me pelo WhatsApp' : 'Comprar pelo WhatsApp'}</a>
         </div>
 
@@ -169,7 +169,7 @@ CATALOG_READY.then(() => {
   $('#stickyBuy').innerHTML = `
     <div class="sticky-buy__info"><strong>${p.name}</strong><span>${BRL(p.price)}</span></div>
     <a class="btn btn--whatsapp" id="stickyWa" target="_blank" rel="noopener" aria-label="Comprar pelo WhatsApp">${ICONS.whatsapp}</a>
-    <button class="btn" id="stickyAdd" ${canBuy ? '' : 'disabled'}>${soon ? 'Em breve' : 'Adicionar'}</button>`;
+    <button class="btn" id="stickyAdd" ${canBuy ? '' : 'disabled'}>${soon ? 'Em breve' : 'Comprar'}</button>`;
   $('#stickyAdd').onclick = () => addToCart(p.id, qty);
   updateWa();
   if (matchMedia('(max-width: 900px)').matches) {
