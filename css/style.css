@@ -1,47 +1,60 @@
 /* =========================================================
-   L&H Cosméticos — Design system (off-white, café & dourado)
-   Para mudar as cores do site, altere só os valores abaixo.
+   L&H Cosméticos — Identidade "Luxo Discreto"
+   Para ajustar cores e fontes do site, altere só este bloco.
+   Proporção: 80% marfim e nude · 15% texto · 5% champanhe e rosé.
+   Champanhe e rosé nunca como fundo inteiro.
    ========================================================= */
 :root {
-  /* Fundos */
-  --bg: #f7f5f2;          /* fundo principal (off-white) */
-  --bg-2: #efebe5;        /* faixas alternadas, rodapé */
-  --surface: #ffffff;     /* cards e caixas */
-  --surface-2: #f4f0ea;   /* botões secundários, campos */
-  --line: rgba(59, 46, 41, 0.12);
-  --line-strong: rgba(59, 46, 41, 0.24);
-  /* Textos */
-  --text: #2b2320;
-  --text-2: #5c514a;
-  --muted: #8c8178;
-  /* Destaques (dourado da logo) */
-  --gold: #a7804a;
-  --gold-light: #8a6638;
-  --gold-deep: #6f5130;
-  --gold-text: linear-gradient(100deg, #b99055 0%, #9a7340 55%, #7d5a30 100%);
-  /* Botões principais (marrom café) */
-  --gold-grad: linear-gradient(105deg, #4a3a33 0%, #3b2e29 100%);
-  --on-gold: #ffffff;
-  /* Faixa do topo */
-  --topbar-bg: #4a3826;
-  --topbar-text: #f1e7da;
-  /* Cabeçalho, sombras e avisos */
-  --header-bg: rgba(247, 245, 242, 0.94);
-  --shadow: rgba(59, 46, 41, 0.12);
-  --overlay: rgba(43, 35, 32, 0.45);
-  --error: #b5523b;
-  --white: #ffffff;
-  --sale: #b5523b;
-  --ok: #4f9a68;
-  --wa: #1fa855;
-  --sans: 'Inter', 'Helvetica Neue', Arial, sans-serif;
-  --serif: 'Cormorant Garamond', Georgia, serif;
-  --wide: 'Jost', 'Inter', sans-serif;
+  /* ---- Paleta da identidade ---- */
+  --marfim: #FAF6F1;      /* fundo principal */
+  --nude: #E8D5CC;        /* blocos, cards, fundo das fotos */
+  --nude-suave: #F2E7E1;  /* nude mais leve (faixas alternadas, topo) */
+  --texto: #1C1819;       /* textos e títulos */
+  --champanhe: #B8975E;   /* só detalhes finos: linhas, ícones, selo */
+  --rose: #DB6B89;        /* rosa claro e vivo: botões principais (texto branco em negrito) */
+  --rose-escuro: #C9516F; /* rosa ao passar o mouse/tocar */
+  --rose-texto: #A65869;  /* rosa mais fechado quando o rosa é a cor da LETRA (preço promocional, selo), para ser legível */
+  --foto-fundo: #FFFFFF;  /* fundo das fotos dos produtos (branco, igual ao fundo das fotos) */
+  --champanhe-texto: #8A6B3A; /* champanhe mais escuro para texto pequeno (marca do produto), legível */
+  --whatsapp: #1fa855;    /* verde do WhatsApp (botões de WhatsApp) */
+  --whatsapp-escuro: #1a9a4d;
 
-  --container: 1320px;
-  --gutter: clamp(16px, 4vw, 40px);
+  /* ---- Fontes (Google Fonts) ---- */
+  --serif: 'Cormorant Garamond', Georgia, 'Times New Roman', serif; /* títulos e nomes de produto */
+  --sans: 'DM Sans', 'Helvetica Neue', Arial, sans-serif;           /* todo o resto */
+  --wide: var(--serif);
+
+  /* ---- Papéis usados pelo site (apontam para a paleta acima) ---- */
+  --bg: var(--marfim);
+  --bg-2: var(--nude-suave);
+  --surface: var(--marfim);
+  --surface-2: var(--nude-suave);
+  --line: rgba(28, 24, 25, 0.10);
+  --line-strong: rgba(28, 24, 25, 0.22);
+  --text: var(--texto);
+  --text-2: #463E3F;
+  --muted: #6B6163;
+  --gold: var(--champanhe);
+  --gold-light: var(--texto);
+  --gold-deep: var(--champanhe);
+  --gold-text: var(--texto);
+  --gold-grad: var(--rose);
+  --on-gold: var(--marfim);
+  --topbar-bg: var(--nude-suave);
+  --topbar-text: var(--texto);
+  --header-bg: rgba(250, 246, 241, 0.97);
+  --shadow: rgba(28, 24, 25, 0.06);
+  --overlay: rgba(28, 24, 25, 0.32);
+  --error: var(--rose-escuro);
+  --white: var(--nude);
+  --sale: var(--rose);
+  --ok: var(--champanhe);
+  --wa: var(--whatsapp);
+
+  --container: 1240px;
+  --gutter: clamp(20px, 4vw, 40px);
   --header-h: 84px;
-  --radius: 6px;
+  --radius: 4px;
   --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -207,11 +220,13 @@ p { margin: 0 0 1em; }
 .drawer-empty h4 { font-size: 20px; font-weight: 800; margin: 16px 0 6px; }
 .drawer-empty p { color: var(--muted); }
 
-.line-item { display: grid; grid-template-columns: 78px 1fr; gap: 16px; padding: 18px 0; border-bottom: 1px solid var(--line); animation: fadeUp 0.5s var(--ease-out) both; }
+.line-item { display: grid; grid-template-columns: 78px minmax(0, 1fr); gap: 16px; padding: 18px 0; border-bottom: 1px solid var(--line); animation: fadeUp 0.5s var(--ease-out) both; }
 .line-item:last-child { border-bottom: 0; }
 .line-item img { width: 78px; height: 78px; object-fit: contain; background: var(--white); border-radius: 4px; }
 .line-item__top { display: flex; justify-content: space-between; gap: 10px; }
 .line-item__top > span { font-weight: 800; white-space: nowrap; }
+/* Nome do produto pode quebrar linha (nomes longos esticavam a página no celular) */
+.line-item__top > .line-item__name { white-space: normal; min-width: 0; }
 .line-item__name { font-weight: 700; font-size: 14px; line-height: 1.35; display: block; }
 .line-item__meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
 .line-item__bottom { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; }
@@ -585,6 +600,7 @@ body.has-sticky-buy .wa-float { bottom: 92px; }
 .form-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: clamp(24px, 4vw, 44px); }
 
 /* Checkout */
+.checkout > * { min-width: 0; }
 .checkout { display: grid; grid-template-columns: 1.2fr 1fr; gap: clamp(24px, 4vw, 60px); align-items: start; padding-bottom: clamp(56px, 8vw, 100px); }
 .checkout h2 { font-size: clamp(20px, 2vw, 24px); margin-bottom: 20px; }
 .step { margin-bottom: 20px; padding: clamp(20px, 3vw, 32px); border-radius: var(--radius); border: 1px solid var(--line); background: var(--surface); }
@@ -729,6 +745,18 @@ body.has-sticky-buy .wa-float { bottom: 92px; }
   .section-head h2 { font-size: 22px; }
 }
 
+/* Celulares estreitos (ex.: iPhone SE): cartões não podem esticar a página */
+@media (max-width: 600px) {
+  .grid-products, .grid-products--catalog { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.catalog > * { min-width: 0; }
+@media (max-width: 380px) {
+  .toolbar { flex-wrap: wrap; gap: 8px 12px; }
+  .toolbar__right { min-width: 0; flex: 1 1 auto; justify-content: flex-end; }
+  .toolbar__right .select, .toolbar__right select { min-width: 0; max-width: 100%; }
+  .card__actions .btn { white-space: normal; justify-content: center; text-align: center; line-height: 1.2; padding: 6px 8px; }
+}
+
 @media (hover: none) {
   .card:hover { transform: none; box-shadow: none; }
   .card:hover .card__media img { transform: none; }
@@ -852,4 +880,276 @@ body.has-sticky-buy .wa-float { bottom: 92px; }
 /* iPhone: campos com menos de 16px fazem a tela dar zoom ao tocar. No celular, todos ficam com 16px. */
 @media (max-width: 900px) {
   input:not([type=radio]):not([type=checkbox]), select, textarea { font-size: 16px !important; }
+}
+
+/* =========================================================
+   LUXO DISCRETO — camada de estilo da identidade
+   (vem por último para valer sobre o estilo anterior)
+   Sem degradê, sem sombra pesada, sem caixa alta, sem animação exagerada.
+   ========================================================= */
+
+/* ---------- Base e tipografia ---------- */
+body { font-size: 16px; line-height: 1.7; color: var(--text); }
+::selection { background: var(--nude); color: var(--texto); }
+:focus-visible { outline: 2px solid var(--texto); outline-offset: 3px; }
+h1, h2, h3, h4, .display { font-family: var(--serif); font-weight: 500; letter-spacing: 0; line-height: 1.15; color: var(--texto); }
+h1 { font-size: clamp(38px, 5vw, 60px); }
+h2 { font-size: clamp(30px, 3.2vw, 42px); }
+h3 { font-size: clamp(22px, 2vw, 27px); }
+.display { font-size: clamp(40px, 5.4vw, 68px); font-weight: 500; letter-spacing: 0; line-height: 1.08; }
+h1 em, h2 em, .display em { font-family: inherit; font-weight: inherit; background: none; -webkit-background-clip: border-box; background-clip: border-box; color: inherit; padding-right: 0; }
+.gold-text { background: none; -webkit-background-clip: border-box; background-clip: border-box; color: var(--texto); }
+.lead { font-size: 17px; color: var(--text-2); }
+.eyebrow { font-size: 14px; font-weight: 500; letter-spacing: 0.02em; text-transform: none; color: var(--muted); }
+.section { padding: clamp(64px, 8vw, 112px) 0; }
+.section-head { margin-bottom: clamp(28px, 3vw, 40px); }
+.see-all, .link-arrow { color: var(--texto); font-weight: 500; font-size: 15px; border-bottom: 1px solid var(--champanhe); padding-bottom: 3px; gap: 6px; }
+.see-all:hover, .link-arrow:hover { gap: 6px; border-color: var(--texto); }
+.see-all svg, .link-arrow svg { display: none; }
+
+/* ---------- Botões: rosé só no botão principal ---------- */
+.btn { min-height: 52px; padding: 0 30px; border-radius: 2px; font-family: var(--sans); font-size: 16px; font-weight: 700; letter-spacing: 0.01em; text-transform: none; background: var(--rose); color: #fff; box-shadow: none; transition: background-color 0.25s, color 0.25s, border-color 0.25s; }
+.btn::after { display: none; }
+.btn:hover { transform: none; box-shadow: none; background: var(--rose-escuro); }
+.btn svg { display: none; }
+.btn--outline, .btn--dark, .btn--light { background: transparent; color: var(--texto); border: 1px solid rgba(28, 24, 25, 0.35); box-shadow: none; }
+.btn--outline:hover, .btn--dark:hover, .btn--light:hover { background: transparent; border-color: var(--texto); box-shadow: none; }
+/* Botões de WhatsApp: verdes, como antes */
+.btn--whatsapp { background: var(--whatsapp); color: #fff; border: 0; font-size: 14px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; box-shadow: 0 8px 24px rgba(31, 168, 85, 0.22); }
+.btn--whatsapp:hover { background: var(--whatsapp-escuro); box-shadow: 0 8px 24px rgba(31, 168, 85, 0.28); }
+.btn.btn--whatsapp svg { display: block; }
+.btn--sm { min-height: 44px; padding: 0 18px; font-size: 15px; }
+.btn[disabled] { opacity: 1; background: transparent; color: var(--muted); border: 1px solid var(--line-strong); }
+/* Onde já existe um botão principal, os outros ficam discretos */
+.club .btn, .card__actions .btn { background: transparent; color: var(--texto); border: 1px solid rgba(28, 24, 25, 0.35); }
+.club .btn:hover, .card__actions .btn:hover { background: transparent; border-color: var(--texto); }
+/* "Quero ser avisada" / "Avise-me" nos cartões: rosé, ocupando a largura (sem o botão de sacola desativado ao lado) */
+.card.is-soon .card__actions .btn, .card.is-out .card__actions .btn { background: var(--rose); color: #fff; font-weight: 700; border: 0; white-space: nowrap; }
+.card.is-soon .card__actions .btn:hover, .card.is-out .card__actions .btn:hover { background: var(--rose-escuro); }
+.card.is-soon .card__add, .card.is-out .card__add { display: none; }
+/* "Ver produto" em rosé e botão da sacola em nude (com cor no fundo) */
+.card .card__actions .btn { background: var(--rose); color: #fff; font-weight: 700; border: 0; }
+.card .card__actions .btn:hover { background: var(--rose-escuro); }
+.card__add { background: var(--nude); color: var(--texto); border: 0; border-radius: 2px; }
+.card__add:hover { background: var(--rose); color: #fff; }
+/* Selos "Novo", "Mais vendido" e "Em breve": fundo preto com letras douradas ("Esgotado" e promoção continuam como estão) */
+.badge:not(.badge--out):not(.badge--sale) { background: var(--texto); color: var(--champanhe); border-color: var(--texto); }
+
+/* ---------- Topo, cabeçalho e menus ---------- */
+.topbar { background: var(--nude-suave); color: var(--texto); font-size: 14px; font-weight: 500; letter-spacing: 0; text-transform: none; }
+.topbar svg, .topbar .wa-ico { color: var(--champanhe); }
+.topbar a:hover { color: var(--texto); text-decoration: underline; text-underline-offset: 3px; }
+.header { backdrop-filter: none; -webkit-backdrop-filter: none; }
+.logo__name { font-family: var(--serif); font-weight: 500; font-size: 27px; letter-spacing: 0.06em; background: none; -webkit-background-clip: border-box; background-clip: border-box; color: var(--texto); }
+.logo__sub { font-family: var(--sans); font-size: 12px; font-weight: 400; letter-spacing: 0.18em; text-transform: none; color: var(--muted); margin-top: 3px; }
+.icon-btn:hover { background: var(--nude-suave); color: var(--texto); }
+.cart-count { background: var(--texto); color: var(--marfim); font-weight: 500; animation: none; }
+.catnav a { font-size: 15px; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--text-2); }
+.catnav a::after { height: 1px; bottom: 9px; background: var(--champanhe); }
+/* Menu de categorias e faixas de produtos: rolam só para o lado (antes "soltavam" para cima e para baixo) */
+.catnav .container, .rail { overflow-y: hidden; overscroll-behavior-x: contain; }
+.catnav .container { height: 52px; }
+.catnav a { padding: 12px 0; line-height: 1.4; }
+.catnav a:hover, .catnav a.is-active, .catnav a.is-sale { color: var(--texto); }
+.mobile-menu, .search-panel, .drawer { background: var(--marfim); }
+.mobile-menu nav a { font-size: 17px; font-weight: 500; }
+.mobile-menu__foot, .search-panel__hints { font-size: 15px; }
+
+/* ---------- Faixas e seções ---------- */
+.showcase__media { background: var(--nude); }
+.showcase__media img, .showcase__text > *, .showcase__ctas { animation: none; }
+.showcase__text .eyebrow::before { background: var(--champanhe); }
+.showcase__text .display { font-size: clamp(36px, 4.4vw, 58px); }
+.perks { background: var(--nude-suave); }
+.perk svg { color: var(--champanhe); }
+.perk strong { font-size: 16px; font-weight: 500; letter-spacing: 0; text-transform: none; }
+.perk span { font-size: 15px; color: var(--text-2); }
+.promo, .club, .story-hero, .order-ready { background: var(--marfim); box-shadow: none; }
+.club { background: var(--nude-suave); border-color: var(--line); }
+.club small { font-size: 14px; }
+.story-hero { background: var(--nude-suave); }
+.story-hero__logo { filter: none; animation: none; }
+.cat-about { background: var(--nude-suave); }
+.cat-about__cols h3 { color: var(--texto); font-size: 22px; }
+.cat-about__faq summary { font-size: 16px; font-weight: 500; }
+.footer { background: var(--nude-suave); font-size: 15px; }
+.footer h4 { font-family: var(--serif); font-size: 21px; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--texto); }
+.footer__bottom { font-size: 14px; }
+.payments span { font-size: 13px; font-weight: 500; letter-spacing: 0; text-transform: none; }
+
+/* ---------- Cartões de produto ---------- */
+.card { background: var(--marfim); border-color: var(--line); transition: border-color 0.3s; }
+.card:hover { transform: none; box-shadow: none; border-color: var(--line-strong); }
+/* Fotos dos produtos: fundo branco, igual ao da foto, para o produto aparecer na cor original */
+.card__media, .feature__media, .gallery__main, .gallery__thumbs button, .line-item img, .promo img, .sticky-buy img { background: var(--foto-fundo); }
+.card__media img, .feature__media img, .gallery__slide img, .gallery__thumbs img, .line-item img, .promo img { mix-blend-mode: normal; }
+.card__media img { padding: 4%; transition: opacity 0.4s; }
+.card:hover .card__media img { transform: none; }
+.card__body { padding: 18px 18px 20px; }
+/* Marca e nome do produto: tipografia escolhida pela cliente
+   (marca pequena em caixa alta dourada + nome em negrito), nome sempre inteiro
+   (Love Spell e Love Spell Shimmer são produtos diferentes) */
+.card__brand, .pdp__brand { font-family: var(--sans); font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--champanhe-texto); }
+.card__name { font-family: var(--sans); font-style: normal; font-weight: 700; font-size: 17px; letter-spacing: -0.01em; line-height: 1.3; display: block; -webkit-line-clamp: unset; overflow: visible; min-height: 0; color: var(--texto); }
+.card__name:hover { color: var(--texto); text-decoration: underline; text-decoration-color: var(--champanhe); text-underline-offset: 4px; }
+.price { font-size: 18px; font-weight: 500; }
+.price s { font-size: 14px; }
+.price .now--sale { color: var(--rose-texto); }
+.btn--outline, .btn--dark, .btn--light, .club .btn, .btn[disabled] { font-weight: 500; }
+.installment { font-size: 14px; color: var(--muted); }
+.card.is-soon .installment { color: var(--text-2); font-weight: 500; }
+.badge, .badge--soon, .badge--out { background: var(--marfim); color: var(--texto); border: 1px solid var(--line-strong); font-size: 13px; font-weight: 500; letter-spacing: 0; text-transform: none; padding: 3px 10px; border-radius: 2px; }
+.badge--sale { background: var(--marfim); color: var(--rose-texto); border: 1px solid var(--rose-texto); }
+.badge--out { color: var(--muted); }
+.rail-btn { background: var(--marfim); color: var(--texto); box-shadow: none; }
+.rail-btn:hover { background: var(--nude-suave); color: var(--texto); }
+.feature { background: var(--marfim); }
+.feature__body h3 { font-family: var(--sans); font-style: normal; font-weight: 700; letter-spacing: -0.02em; line-height: 1.2; font-size: clamp(24px, 2.4vw, 32px); }
+.feature__body .price { font-size: 24px; }
+.feature__vol { font-size: 15px; }
+.promo h3 { font-style: italic; }
+.promo p { font-size: 16px; }
+
+/* ---------- Página de produto ---------- */
+.pdp__info h1 { font-family: var(--sans); font-style: normal; font-weight: 700; letter-spacing: -0.02em; font-size: clamp(28px, 2.8vw, 38px); line-height: 1.15; }
+.pdp__vol { font-size: 15px; }
+.pdp__short { font-size: 17px; }
+.pdp__price { background: var(--marfim); }
+.pdp__price .price { font-size: 30px; font-weight: 500; }
+.pdp__price .off { background: transparent; color: var(--rose-texto); border: 1px solid var(--rose-texto); font-weight: 500; }
+.pdp__installments { font-size: 15px; }
+.stock { font-size: 15px; font-weight: 500; }
+.stock::before, .stock.is-low::before, .stock.is-soon::before { box-shadow: none; }
+.stock::before { background: var(--champanhe); }
+.stock.is-low::before { background: var(--rose); }
+.stock.is-out::before { background: var(--muted); }
+.stock.is-soon { color: var(--text-2); }
+.pdp__perks { font-size: 15px; }
+.pdp__perks svg { color: var(--champanhe); }
+.pdp__perks a { color: var(--texto); text-decoration-color: var(--champanhe); }
+.accordion summary { font-size: 16px; font-weight: 500; letter-spacing: 0; text-transform: none; }
+.accordion__content { font-size: 16px; animation: none; }
+.pyramid__row span, .notes-band__item span { font-size: 14px; font-weight: 500; letter-spacing: 0.02em; text-transform: none; color: var(--muted); }
+.notes-band__item h3 { font-style: italic; }
+.notes-band__item p { font-size: 15px; }
+.specs { font-size: 15px; }
+.lightbox__nav { background: var(--marfim); color: var(--texto); border: 1px solid var(--line-strong); }
+.lightbox .icon-btn, .lightbox .icon-btn:hover { color: var(--texto); }
+.lightbox__count { color: var(--muted); }
+
+/* ---------- Loja, sacola, checkout e páginas de conteúdo ---------- */
+.filter-group h4 { font-family: var(--serif); font-size: 20px; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--texto); }
+.filter-toggle { font-size: 15px; font-weight: 500; text-transform: none; color: var(--texto); }
+.filters__clear { color: var(--texto); font-weight: 500; }
+.toolbar { font-size: 15px; }
+.select select { font-size: 15px; font-weight: 500; }
+.check, .chip { font-size: 15px; }
+.drawer__head h3 { font-size: 26px; }
+.drawer__ship { font-size: 14px; }
+.drawer__ship b { color: var(--texto); }
+.progress span { background: var(--champanhe); }
+.drawer__total strong { font-weight: 500; }
+.drawer-empty h4 { font-weight: 500; font-size: 24px; }
+.line-item { animation: none; }
+.line-item__name { font-family: var(--sans); font-style: normal; font-weight: 700; font-size: 16px; line-height: 1.35; }
+.line-item__meta, .line-item__remove { font-size: 14px; }
+.qty span, .qty input { font-size: 16px; font-weight: 500; }
+/* Aviso: largura certa (antes ficava preso à metade da tela e saía uma palavra por linha) */
+.toast { box-shadow: 0 8px 24px var(--shadow); font-size: 15px; background: var(--marfim); width: max-content; max-width: min(520px, calc(100% - 32px)); line-height: 1.45; }
+@media (max-width: 600px) {
+  .toast { left: 16px; right: 16px; width: auto; max-width: none; transform: translateY(calc(100% + 140px)); }
+  .toast.is-visible { transform: none; }
+}
+.toast a { color: var(--texto); }
+.field label { font-size: 15px; font-weight: 500; }
+.step__num { background: transparent; color: var(--texto); border: 1px solid var(--champanhe); font-weight: 500; }
+.pay-option .tag { font-size: 13px; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--text-2); }
+.summary__row { font-size: 15px; }
+.shipcalc__label { font-size: 15px; font-weight: 500; }
+.shipcalc__label svg { color: var(--champanhe); }
+.shipcalc__opt strong { font-size: 16px; font-weight: 500; }
+.shipcalc__opt small, .shipcalc__place, .shipcalc__help, .shipcalc__err { font-size: 14px; }
+.drawer__line { font-size: 15px; }
+.table th { font-size: 14px; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--texto); background: var(--nude-suave); }
+.contact__item span { font-size: 14px; font-weight: 500; letter-spacing: 0.02em; text-transform: none; color: var(--muted); }
+.info-card p { font-size: 15px; }
+.value span { color: var(--champanhe); }
+.order-ready__icon { background: var(--nude); color: var(--texto); }
+.order-ready__back { color: var(--texto); }
+.breadcrumb { font-size: 14px; }
+
+/* Campos de formulário: borda visível (contraste mínimo 3:1) e foco em texto escuro */
+.field input, .field textarea, .field select, .shipcalc__row input, .club input, .searchbox { border-color: rgba(28, 24, 25, 0.5); }
+.field input:focus, .field textarea:focus, .field select:focus, .shipcalc__row input:focus, .club input:focus, .searchbox:focus-within { border-color: var(--texto); }
+
+#resultCount, .filter-toggle { white-space: nowrap; }
+
+/* Ajustes finos de tamanho e peso */
+.line-item__top > .line-item__name { font-weight: 700; font-size: 16px !important; }
+.shipcalc__row .btn { font-size: 15px; padding: 0 20px; }
+.pdp__buy .btn--whatsapp, .order-ready__send { font-size: 16px; }
+.card__actions .btn { font-size: 15px; justify-content: center; }
+.pay-option strong { font-weight: 500; }
+.pay-option small { font-size: 15px; }
+
+/* ---------- Movimento: sem animação de entrada ---------- */
+.reveal, .reveal-img, .fade-seq { opacity: 1 !important; transform: none !important; animation: none !important; transition: none !important; }
+[data-parallax] { transform: none !important; }
+
+/* ---------- WhatsApp ---------- */
+/* Computador: botão redondo verde, sem pulsar */
+.wa-float { background: var(--whatsapp); color: #fff; box-shadow: 0 8px 22px rgba(31, 168, 85, 0.3); animation: none; }
+.wa-float::before { display: none; }
+.wa-float:hover { transform: none; background: var(--whatsapp-escuro); }
+.wa-float__tip { background: var(--texto); color: var(--marfim); font-size: 14px; font-weight: 500; }
+/* Celular: botão verde arredondado e flutuante, sempre visível.
+   (Uma barra grudada no rodapé fazia o Safari do iPhone pintar de verde
+   a área dos botões dele, e a barra ficava muito grossa.) */
+@media (max-width: 900px) {
+  .wa-float { --wa-bottom: calc(16px + env(safe-area-inset-bottom)); left: auto; right: 16px; bottom: var(--wa-bottom); width: auto; height: 50px; padding: 0 20px 0 16px; border-radius: 999px; display: flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 6px 18px rgba(31, 168, 85, 0.32); }
+  .wa-float svg { width: 22px; height: 22px; }
+  .wa-float__tip { display: inline !important; position: static; opacity: 1; transform: none; background: none; color: #fff; padding: 0; font-size: 16px; font-weight: 700; letter-spacing: 0.01em; }
+  body.has-sticky-buy .wa-float { bottom: calc(var(--wa-bottom) + 76px); }
+  .toast { bottom: calc(var(--wa-bottom, 16px) + 66px); }
+  .showcase__ctas .btn--whatsapp { display: none; }
+}
+/* iPhone (Safari): a barra de endereço flutua sobre o rodapé da página; o botão sobe para ficar acima dela */
+@supports (-webkit-touch-callout: none) {
+  @media (max-width: 900px) {
+    .wa-float { --wa-bottom: calc(76px + env(safe-area-inset-bottom)); }
+    .toast { bottom: calc(142px + env(safe-area-inset-bottom)); }
+  }
+}
+
+/* ---------- Celular: texto com no mínimo 16px ---------- */
+@media (max-width: 600px) {
+  body { font-size: 16px; }
+  .lead, .pdp__short, .accordion__content, .promo p, .feature__body p, .cat-about__cols p, .info-card p, .notes-band__item p,
+  .perk strong, .perk span, .installment, .pdp__vol, .feature__vol, .pdp__installments, .pdp__perks,
+  .stock, .toolbar, .select select, .check, .chip, .breadcrumb, .line-item__meta, .line-item__remove, .drawer__ship, .drawer__line,
+  .drawer__note, .summary__row, .shipcalc__label, .shipcalc__opt small, .shipcalc__place, .shipcalc__help, .shipcalc__err,
+  .field label, .footer, .footer__bottom, .club small, .toast, .catnav a, .mobile-menu__foot, .search-panel__hints,
+  .see-all, .link-arrow, .eyebrow, .specs, .table, .contact__item span, .price s, .pay-option small, .shipcalc__row .btn { font-size: 16px; }
+  .btn, .btn--sm, .card__actions .btn { font-size: 16px; }
+  .topbar, .topbar a, .topbar span, .payments span, .check em, .filters__clear, .filter-toggle, .pyramid__row span,
+  .notes-band__item span, .sticky-buy__info strong, .pay-option .tag, .form-card p, .value p, .timeline p, .story p,
+  .table th, .table td, .reveal > p { font-size: 16px; }
+  .step__num { font-size: 14px; width: 30px; height: 30px; }
+  .card__name { font-size: 16px; }
+  .card__brand, .pdp__brand { font-size: 12px; }
+  .btn.btn--whatsapp { font-size: 15px; }
+  .price { font-size: 18px; }
+  .perks .container { gap: 0; }
+  .perk { padding: 18px 10px; }
+  /* Cartão inteiro já leva ao produto: no celular, sem botões dentro do cartão */
+  .card__actions { display: none; }
+  .card__body { padding: 14px 12px 16px; }
+  .section-head h2 { font-size: 30px; }
+  .showcase__ctas { grid-template-columns: 1fr; }
+  /* Campo de e-mail do Clube: no celular ficava achatado */
+  .club input { flex: none; height: 52px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
