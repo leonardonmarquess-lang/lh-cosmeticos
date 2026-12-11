@@ -49,7 +49,7 @@ Deno.serve(async (req) => {
   if (req.method !== "POST") return json({ error: "Use POST" }, 405, headers);
 
   let body: { cep?: string; units?: number };
-  try { body = await req.json(); } catch { return json({ error: "JSON inválido" }, 400, headers); }
+  try { body = (await req.json()) ?? {}; } catch { return json({ error: "JSON inválido" }, 400, headers); }
 
   const cep = String(body.cep ?? "").replace(/\D/g, "");
   const units = Math.min(MAX_UNITS, Math.max(1, Math.floor(Number(body.units) || 1)));

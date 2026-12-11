@@ -38,9 +38,52 @@ CATALOG_READY.then(() => {
       </div>
     </section>`;
 
+  /* Com 1 ou 2 produtos à venda, a categoria vira um destaque grande
+     (um cartão pequeno sozinho deixava a faixa vazia) */
+  const featureCard = (p) => {
+    const url = `produto.html?id=${p.id}`;
+    const action = isBuyable(p)
+      ? `<button class="btn" data-add="${p.id}">${ICONS.bag} Adicionar à sacola</button>`
+      : `<a class="btn" href="${url}">${p.comingSoon ? 'Quero ser avisada' : 'Avise-me'}</a>`;
+    return `
+      <article class="feature reveal">
+        <a class="feature__media" href="${url}" aria-label="${escapeHTML(p.name)}">
+          <img src="${IMG(p.images[0], 900)}" ${srcsetAttr(p.images[0], '(max-width:900px) 100vw, 40vw')} alt="${escapeHTML(p.name)}" loading="lazy">
+          <div class="card__badges">${cardBadges(p)}</div>
+        </a>
+        <div class="feature__body">
+          <span class="card__brand">${escapeHTML(p.brand)}</span>
+          <h3><a href="${url}">${escapeHTML(p.name)}</a></h3>
+          <span class="feature__vol">${escapeHTML(p.volume || '')}</span>
+          <p>${p.short || ''}</p>
+          ${priceHTML(p)}
+          ${p.comingSoon ? '<span class="installment">Lançamento em breve</span>' : installmentHTML(p.price)}
+          <div class="feature__actions">
+            ${action}
+            <a class="btn btn--outline" href="${url}">Ver detalhes</a>
+          </div>
+        </div>
+      </article>`;
+  };
+
+  const featureSection = ({ eyebrow, title, href, items, alt }) => `
+    <section class="section ${alt ? 'section--alt' : ''}">
+      <div class="container">
+        <div class="section-head reveal">
+          <div><span class="eyebrow">${eyebrow}</span><h2>${title}</h2></div>
+          ${href ? `<a class="see-all" href="${href}">Ver todos</a>` : ''}
+        </div>
+        <div class="feature-grid ${items.length > 1 ? 'feature-grid--two' : ''}">${items.map(featureCard).join('')}</div>
+      </div>
+    </section>`;
+
   const rows = ACTIVE_CATEGORIES.filter((c) => available(c.slug).length);
   $('#categoryRows').innerHTML = rows
-    .map((c, k) => railSection({ eyebrow: c.tagline, title: c.name, href: `catalogo.html?categoria=${c.slug}`, items: available(c.slug), alt: k % 2 === 1 }))
+    .map((c, k) => {
+      const items = available(c.slug);
+      const opts = { eyebrow: c.tagline, title: c.name, href: `catalogo.html?categoria=${c.slug}`, items, alt: k % 2 === 1 };
+      return items.length <= 2 ? featureSection(opts) : railSection(opts);
+    })
     .join('');
 
   /* ---------- Novidades em breve ---------- */
@@ -59,26 +102,27 @@ CATALOG_READY.then(() => {
   $$('#categoryRows .rail, #comingSoon .rail').forEach(initRail);
   $$('.see-all').forEach((a) => a.insertAdjacentHTML('beforeend', ICONS.arrowR));
 
-  /* ---------- Promo duplo ---------- */
-  $('#promos').innerHTML = [
-    { eyebrow: 'Aconchegante', title: 'Bare Vanilla', text: 'Baunilha cremosa e cashmere: o perfume de pele mais gostoso para o dia a dia.', href: 'produto.html?id=splash-bare-vanilla', image: 'img/produtos/splash-bare-vanilla.webp' },
-    { eyebrow: 'Marcante', title: 'Pure Seduction', text: 'Ameixa vermelha e frésia em uma fragrância frutada que chama atenção.', href: 'produto.html?id=splash-pure-seduction', image: 'img/produtos/splash-pure-seduction.webp' },
-  ].filter((p) => getProduct(p.href.split('=')[1])).map((p, i) => `
-    <a class="promo reveal" style="--d:${i * 0.1}s" href="${p.href}">
+  /* ---------- Promo duplo ----------
+     Só entram fragrâncias que estão à venda; com menos de 2, a seção some
+     (assim nunca convida a "Conferir" um produto que não dá para comprar). */
+  const promos = [
+    { id: 'splash-bare-vanilla', eyebrow: 'Aconchegante', title: 'Bare Vanilla', text: 'Baunilha cremosa e cashmere: o perfume de pele mais gostoso para o dia a dia.' },
+    { id: 'splash-pure-seduction', eyebrow: 'Marcante', title: 'Pure Seduction', text: 'Ameixa vermelha e frésia em uma fragrância frutada que chama atenção.' },
+    { id: 'splash-love-spell', eyebrow: 'Clássico', title: 'Love Spell', text: 'Flor de cerejeira e pêssego: a fragrância mais famosa da Victoria’s Secret.' },
+    { id: 'splash-love-spell-shimmer', eyebrow: 'Com brilho', title: 'Love Spell Shimmer', text: 'O Love Spell de sempre, com um brilho delicado que ilumina a pele.' },
+  ].map((x) => ({ ...x, p: getProduct(x.id) })).filter((x) => x.p && isBuyable(x.p)).slice(0, 2);
+
+  $('#promoSection').hidden = promos.length < 2;
+  $('#promos').innerHTML = promos.length < 2 ? '' : promos.map((x, i) => `
+    <a class="promo reveal" style="--d:${i * 0.1}s" href="produto.html?id=${x.id}">
       <div>
-        <span class="eyebrow">${p.eyebrow}</span>
-        <h3>${p.title}</h3>
-        <p>${p.text}</p>
+        <span class="eyebrow">${x.eyebrow}</span>
+        <h3>${x.title}</h3>
+        <p>${x.text}</p>
         <span class="link-arrow">Conferir ${ICONS.arrowR.replace('<svg', '<svg width="16" height="16"')}</span>
       </div>
-      <img src="${IMG(p.image)}" alt="" loading="lazy">
+      <img src="${IMG(x.p.images[0])}" alt="" loading="lazy">
     </a>`).join('');
-
-  /* ---------- Confiança ---------- */
-  $('#trust').innerHTML = [
-    [ICONS.sparkle, 'Sua seleção de importados', 'Perfumaria e skincare originais', 'Trabalhamos apenas com produtos originais, com procedência garantida.'],
-    [ICONS.whatsapp, 'Atendimento próximo', 'Fale com a gente pelo WhatsApp', 'Tire dúvidas, peça indicações e acompanhe seu pedido.'],
-  ].map(([i, s, t, d], k) => `<div class="trust__item reveal" style="--d:${k * 0.1}s">${i}<small>${s}</small><h3>${t}</h3><p>${d}</p></div>`).join('');
 
   /* ---------- Clube ---------- */
   $('#clubForm').addEventListener('submit', (e) => {

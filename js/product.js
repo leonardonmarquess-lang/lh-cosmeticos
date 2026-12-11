@@ -1,6 +1,17 @@
 /* Página de produto */
 CATALOG_READY.then(() => {
-  const p = getProduct(params.get('id')) || PRODUCTS[0];
+  const p = getProduct(params.get('id'));
+  // Link antigo ou de produto retirado do site: avisa em vez de mostrar outro produto
+  if (!p) {
+    document.title = 'Produto indisponível · L&H Cosméticos';
+    $('#pdpRoot').innerHTML = `
+      <div class="empty" style="padding:72px 0;text-align:center">
+        <h3>Este produto não está mais disponível</h3>
+        <p>Ele pode ter saído da loja ou o link está incompleto.</p>
+        <a href="catalogo.html" class="btn" style="margin-top:12px">Ver produtos disponíveis</a>
+      </div>`;
+    return;
+  }
   const cat = getCategory(p.category);
   const off = discountPct(p);
   let qty = 1;

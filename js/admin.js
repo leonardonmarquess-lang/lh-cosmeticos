@@ -184,13 +184,20 @@
     $('#panelView').hidden = false;
     $('#logoutBtn').hidden = DEMO;
     setStatus('Carregando…');
+    let loaded = true;
     try {
       applyStockRows(await StockSource.fetchRows());
       setStatus('');
     } catch {
-      setStatus('Não foi possível carregar o estoque. Verifique a internet.', 'is-err');
+      loaded = false;
     }
     render();
+    // Sem carregar os dados atuais, editar poderia sobrescrever preço e status
+    // com valores antigos. Bloqueia a lista até recarregar com sucesso.
+    const list = $('#list');
+    list.inert = !loaded;
+    list.style.opacity = loaded ? '' : '0.5';
+    if (!loaded) setStatus('Não foi possível carregar o estoque. Verifique a internet e recarregue a página para editar.', 'is-err');
   }
 
   $('#loginForm').addEventListener('submit', async (e) => {

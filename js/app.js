@@ -62,14 +62,27 @@ const Cart = {
     try { localStorage.setItem(this.key, JSON.stringify(lines)); } catch {}
     document.dispatchEvent(new CustomEvent('cart:change'));
   },
+  /* Só itens que ainda dá para comprar (não esgotados, não "Em breve",
+     não ocultos), com a quantidade limitada ao estoque atual. */
   items() {
     return this.read()
       .map((l) => ({ product: getProduct(l.id), qty: l.qty }))
-      .filter((l) => l.product)
+      .filter((l) => l.product && isBuyable(l.product))
+      .map((l) => ({ ...l, qty: Math.min(l.qty, l.product.stock) }))
       .map((l) => ({ ...l, total: l.product.price * l.qty }));
   },
-  count() { return this.read().reduce((n, l) => n + l.qty, 0); },
+  count() { return this.items().reduce((n, l) => n + l.qty, 0); },
   subtotal() { return this.items().reduce((s, l) => s + l.total, 0); },
+  /* Depois que o estoque do painel carrega: tira da sacola o que ficou
+     indisponível e ajusta quantidades acima do estoque, avisando a cliente. */
+  sync() {
+    const raw = this.read();
+    const ok = this.items();
+    const changed = raw.length !== ok.length || ok.some((l) => raw.find((r) => r.id === l.product.id).qty !== l.qty);
+    if (!changed) return;
+    this.write(ok.map((l) => ({ id: l.product.id, qty: l.qty })));
+    toast('Alguns produtos da sua sacola esgotaram ou mudaram de quantidade. Atualizamos a sacola para você.');
+  },
   add(id, qty = 1) {
     const lines = this.read();
     const line = lines.find((l) => l.id === id);
@@ -167,6 +180,8 @@ const Shipping = {
       } catch { /* cai na estimativa */ }
       // Sem resposta válida: usa a tabela estimada (e não tenta de novo por alguns minutos)
       const all = this.readCache();
+      // Limpa cotações vencidas para não acumular no navegador
+      Object.keys(all).forEach((k) => { if (Date.now() - all[k].ts >= this.ttl) delete all[k]; });
       all[key] = options
         ? { ts: Date.now(), options }
         : { ts: Date.now() - this.ttl + 5 * 60 * 1000, options: this.estimate(cep, units) || [] };
@@ -177,15 +192,19 @@ const Shipping = {
     return this.inflight[key];
   },
   /* Garante a cotação antes de mostrar (usado ao clicar em Calcular) */
+  /* A função de frete cota no máximo 20 frascos; acima disso usa a tabela
+     (que escala pela quantidade) para não cobrar frete de 20 num pedido maior. */
+  maxLiveUnits: 20,
+  useLive(units) { return this.live && units <= this.maxLiveUnits; },
   async ensure(cep, units) {
-    if (this.live && !this.cached(cep, units)) await this.fetchLive(cep, units);
+    if (this.useLive(units) && !this.cached(cep, units)) await this.fetchLive(cep, units);
   },
 
   /* Opções finais: cotação real (ou estimativa) + taxa extra + frete grátis */
   options(cep, units = 1, subtotal = 0) {
     let base = null;
     let pending = false;
-    if (this.live) {
+    if (this.useLive(units)) {
       base = this.cached(cep, units);
       if (!base) { pending = true; this.fetchLive(cep, units); base = this.estimate(cep, units); }
     } else base = this.estimate(cep, units);
@@ -262,6 +281,8 @@ function mountShipCalc(el, { getUnits = () => 1, getSubtotal = () => 0, title = 
     if (cep.length !== 8) { out.innerHTML = '<p class="shipcalc__err">Digite um CEP válido com 8 números.</p>'; input.focus(); return; }
     out.innerHTML = '<p class="shipcalc__place">Calculando…</p>';
     const [info] = await Promise.all([Shipping.lookup(cep), Shipping.ensure(cep, getUnits())]);
+    // Se a cliente trocou o CEP enquanto calculava, ignora esta resposta antiga
+    if (Shipping.clean(input.value) !== cep) return;
     if (info.invalid) { out.innerHTML = '<p class="shipcalc__err">CEP não encontrado. Confira os números.</p>'; return; }
     const prev = Shipping.get();
     Shipping.save({ cep, place: info.place || '', street: info.street || '', district: info.district || '', option: (prev && prev.option) || 'pac' });
@@ -545,15 +566,21 @@ function addToCart(id, qty = 1, { openDrawer = true } = {}) {
 }
 
 /* ---------- Card de produto ---------- */
-function productCard(p, { delay = 0 } = {}) {
+function cardBadges(p) {
   const off = discountPct(p);
-  const soon = !!p.comingSoon;
-  const out = !soon && p.stock <= 0;
-  const badges = soon ? '<span class="badge badge--soon">Em breve</span>' : out ? '<span class="badge badge--out">Esgotado</span>' : [
+  if (p.comingSoon) return '<span class="badge badge--soon">Em breve</span>';
+  if (p.stock <= 0) return '<span class="badge badge--out">Esgotado</span>';
+  return [
     off ? `<span class="badge badge--sale">−${off}%</span>` : '',
     p.badges.includes('novo') ? '<span class="badge">Novo</span>' : '',
     p.badges.includes('mais-vendido') && !off ? '<span class="badge">Mais vendido</span>' : '',
   ].join('');
+}
+
+function productCard(p, { delay = 0 } = {}) {
+  const soon = !!p.comingSoon;
+  const out = !soon && p.stock <= 0;
+  const badges = cardBadges(p);
   const alt = p.images[1] ? `<img class="alt" src="${IMG(p.images[1], 700)}" alt="" loading="lazy" aria-hidden="true">` : '';
   return `
     <article class="card reveal ${out ? 'is-out' : ''} ${soon ? 'is-soon' : ''}" style="--d:${delay}s">
@@ -656,7 +683,11 @@ document.addEventListener('click', (e) => {
   else if (t.dataset.add) { e.preventDefault(); addToCart(t.dataset.add, 1, { openDrawer: false }); }
   else if (t.dataset.qty) {
     const line = Cart.read().find((l) => l.id === t.dataset.qty);
-    if (line) Cart.set(line.id, line.qty + Number(t.dataset.delta));
+    const p = getProduct(t.dataset.qty);
+    if (!line || !p) return;
+    const next = line.qty + Number(t.dataset.delta);
+    if (next > p.stock) { toast(`Temos só ${p.stock} ${p.stock === 1 ? 'unidade' : 'unidades'} de ${escapeHTML(p.name)} em estoque.`); return; }
+    Cart.set(line.id, next);
   } else if (t.dataset.remove) Cart.remove(t.dataset.remove);
 });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
@@ -670,5 +701,9 @@ initHeader();
 updateCartCount();
 document.addEventListener('DOMContentLoaded', () => {
   // As páginas desenham os produtos depois de CATALOG_READY; observa depois disso
-  CATALOG_READY.then(() => setTimeout(() => { observeReveals(); initParallax(); }, 0));
+  CATALOG_READY.then(() => {
+    Cart.sync();
+    updateCartCount();
+    setTimeout(() => { observeReveals(); initParallax(); }, 0);
+  });
 });
