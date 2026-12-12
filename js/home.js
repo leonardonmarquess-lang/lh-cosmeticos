@@ -10,6 +10,37 @@
   const go = (i) => track.scrollTo({ left: ((i + slides.length) % slides.length) * track.clientWidth });
   const sync = () => { const i = current(); dots.forEach((d, n) => d.setAttribute('aria-current', n === i ? 'true' : 'false')); };
   track.addEventListener('scroll', () => requestAnimationFrame(sync), { passive: true });
+
+  // Giro 3D: enquanto o banner é arrastado, ele gira em perspectiva como a face de um cubo
+  const calm3d = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!calm3d) {
+    const spin = () => {
+      const w = track.clientWidth || 1;
+      slides.forEach((s, n) => {
+        const off = Math.max(-1, Math.min(1, (n * w - track.scrollLeft) / w)); // -1 (saiu à esquerda) a 1 (entrando pela direita)
+        s.style.transformOrigin = off < 0 ? '100% 50%' : '0% 50%';
+        s.style.transform = off === 0 ? '' : `rotateY(${off * -38}deg)`;
+        s.style.opacity = String(1 - Math.abs(off) * 0.35);
+      });
+    };
+    track.addEventListener('scroll', () => requestAnimationFrame(spin), { passive: true });
+    spin();
+
+    // No computador, a foto dos produtos acompanha o mouse (efeito de profundidade)
+    if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      slides.forEach((s) => {
+        const art = s.querySelector('.hero-slide__art');
+        if (!art) return;
+        s.addEventListener('pointermove', (e) => {
+          const r = s.getBoundingClientRect();
+          const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
+          // Desliza de leve na direção do mouse, com um zoom pequeno (sem girar: girar cortava a foto na diagonal)
+          art.style.transform = `translate(${x * 14}px, ${y * 10}px) scale(1.03)`;
+        });
+        s.addEventListener('pointerleave', () => { art.style.transform = ''; });
+      });
+    }
+  }
   dots.forEach((d, n) => d.addEventListener('click', () => { go(n); restart(); }));
   document.querySelector('.hero-nav--prev').addEventListener('click', () => { go(current() - 1); restart(); });
   document.querySelector('.hero-nav--next').addEventListener('click', () => { go(current() + 1); restart(); });

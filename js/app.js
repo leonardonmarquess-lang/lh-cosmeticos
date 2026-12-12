@@ -541,12 +541,45 @@ function renderCartFoot() {
 document.addEventListener('shipping:change', renderCartFoot);
 
 function updateCartCount(bump) {
-  const el = $('#cartCount');
-  if (!el) return;
   const n = Cart.count();
-  el.textContent = n;
-  el.hidden = n === 0;
-  if (bump) { el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
+  ['#cartCount', '#appbarCount'].forEach((sel) => {
+    const el = $(sel);
+    if (!el) return;
+    el.textContent = n;
+    el.hidden = n === 0;
+    if (bump) { el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
+  });
+}
+
+/* ---------- Barra de aplicativo (celular) ----------
+   No celular, uma barra fixa embaixo, como em aplicativo de loja:
+   Início · Body Splash · Loja (botão central) · Skincare · Sacola */
+function mountAppBar() {
+  if (/admin\.html/.test(location.pathname) || document.querySelector('.appbar')) return;
+  const ico = {
+    home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>',
+    splash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.5" width="6" height="4" rx="1"/><path d="M8 6.5h8l1 3v10.5a1.5 1.5 0 0 1-1.5 1.5h-7A1.5 1.5 0 0 1 7 20V9.5l1-3Z"/><path d="M10 13h4"/></svg>',
+    grid: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="2"/></svg>',
+    skin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c-2.5 3.5-6 6.6-6 10.5a6 6 0 0 0 12 0C18 9.6 14.5 6.5 12 3Z"/><path d="M9.5 14.5a2.5 2.5 0 0 0 2.5 2.5"/></svg>',
+    bag: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1 13H6L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>',
+  };
+  const here = location.pathname.split('/').pop() || 'index.html';
+  const q = new URLSearchParams(location.search);
+  const cat = q.get('categoria');
+  const isCatalog = here === 'catalogo.html';
+  const item = (href, icon, label, active) =>
+    `<a class="appbar__item${active ? ' is-active' : ''}" href="${href}"${active ? ' aria-current="page"' : ''}>${icon}<span>${label}</span></a>`;
+  const nav = document.createElement('nav');
+  nav.className = 'appbar';
+  nav.setAttribute('aria-label', 'Navegação principal');
+  nav.innerHTML =
+    item('index.html', ico.home, 'Início', here === 'index.html' || here === '') +
+    item('catalogo.html?categoria=body-splash', ico.splash, 'Body Splash', isCatalog && cat === 'body-splash') +
+    `<a class="appbar__item appbar__item--main${isCatalog && !cat ? ' is-active' : ''}" href="catalogo.html"><span class="appbar__main-ico">${ico.grid}</span><span>Loja</span></a>` +
+    item('catalogo.html?categoria=skincare', ico.skin, 'Skincare', isCatalog && cat === 'skincare') +
+    `<button class="appbar__item" type="button" data-open="cart" aria-label="Abrir sacola"><span class="appbar__bag">${ico.bag}<span class="appbar__count" id="appbarCount" hidden>0</span></span><span>Sacola</span></button>`;
+  document.body.appendChild(nav);
+  document.body.classList.add('has-appbar');
 }
 
 let toastTimer;
@@ -607,8 +640,9 @@ function productCard(p, { delay = 0 } = {}) {
         ${priceHTML(p)}
         ${soon ? '<span class="installment">Lançamento em breve</span>' : installmentHTML(p.price)}
         <div class="card__actions">
-          <a class="btn btn--sm ${out || soon ? 'btn--outline' : ''}" href="produto.html?id=${p.id}">${soon ? 'Quero ser avisada' : out ? 'Avise-me' : `Ver produto ${ICONS.arrowR}`}</a>
-          <button class="card__add" data-add="${p.id}" aria-label="Adicionar ${escapeHTML(p.name)} à sacola" ${isBuyable(p) ? '' : 'disabled'}>${ICONS.bag}</button>
+          ${isBuyable(p)
+            ? `<button class="btn btn--sm" type="button" data-add="${p.id}" data-buy aria-label="Comprar ${escapeHTML(p.name)}">Comprar</button>`
+            : `<a class="btn btn--sm btn--outline" href="produto.html?id=${p.id}">${soon ? 'Quero ser avisada' : 'Avise-me'}</a>`}
         </div>
       </div>
     </article>`;
@@ -707,6 +741,36 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); }
 document.addEventListener('cart:change', () => { updateCartCount(); if (openPanel?.id === 'cart') renderCart(); });
 addEventListener('storage', (e) => { if (e.key === Cart.key) { updateCartCount(); renderCart(); } });
 
+/* ---------- Cartões de produto com inclinação 3D ----------
+   Mouse: o cartão inclina seguindo o ponteiro e a foto "salta" para a frente.
+   Celular: ao tocar, o cartão inclina para o lado do dedo e volta ao soltar. */
+(() => {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  let active = null;
+  const tilt = (card, x, y, lift) => {
+    card.style.transform = `perspective(900px) rotateX(${(y - 0.5) * -10}deg) rotateY(${(x - 0.5) * 12}deg) translateY(${lift}px)`;
+    card.classList.add('is-tilting');
+  };
+  const reset = (card) => { if (!card) return; card.style.transform = ''; card.classList.remove('is-tilting'); };
+  const point = (card, e) => { const r = card.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]; };
+  document.addEventListener('pointermove', (e) => {
+    if (e.pointerType !== 'mouse') return;
+    const card = e.target.closest && e.target.closest('.card');
+    if (active && active !== card) reset(active);
+    active = card;
+    if (card) { const [x, y] = point(card, e); tilt(card, x, y, -4); }
+  }, { passive: true });
+  document.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'mouse') return;
+    const card = e.target.closest && e.target.closest('.card');
+    if (!card) return;
+    const [x, y] = point(card, e); tilt(card, x, y, 0);
+    const end = () => { reset(card); window.removeEventListener('pointerup', end); window.removeEventListener('pointercancel', end); };
+    window.addEventListener('pointerup', end); window.addEventListener('pointercancel', end);
+  }, { passive: true });
+  document.addEventListener('scroll', () => { if (active) { reset(active); active = null; } }, { passive: true });
+})();
+
 /* ---------- Título da aba: chama a cliente de volta quando ela troca de aba ---------- */
 (() => {
   if (/admin\.html/.test(location.pathname)) return; // painel administrativo fica com o título normal
@@ -734,6 +798,7 @@ renderFooter();
 initHeader();
 updateCartCount();
 document.addEventListener('DOMContentLoaded', () => {
+  mountAppBar();
   // As páginas desenham os produtos depois de CATALOG_READY; observa depois disso
   CATALOG_READY.then(() => {
     Cart.sync();
