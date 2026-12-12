@@ -46,7 +46,7 @@ CATALOG_READY.then(() => {
         el.dataset.auto = val;
       };
       fill($('#cCity'), s.place);
-      fill($('#cAddress'), s.street ? `${s.street}${s.district ? ', ' + s.district : ''}, nº ` : '');
+      fill($('#cAddress'), s.street ? `${s.street}${s.district ? ', ' + s.district : ''}` : '');
     }
   };
   mountShipCalc($('#checkoutShip'), { getUnits: () => units, getSubtotal: () => subtotal, title: 'Frete e prazo de entrega' });
@@ -70,7 +70,9 @@ CATALOG_READY.then(() => {
     const extra =
       `\n\n*Dados para entrega*\nNome: ${data.nome}\nWhatsApp: ${data.telefone}` +
       (data.email ? `\nE-mail: ${data.email}` : '') +
-      `\nEndereço: ${data.endereco}\nCidade: ${data.cidade}\nCEP: ${data.cep}` +
+      `\nEndereço: ${data.endereco}, nº ${data.numero}` +
+      (data.complemento && data.complemento.trim() ? `\nComplemento: ${data.complemento.trim()}` : '') +
+      `\nCidade: ${data.cidade}\nCEP: ${data.cep}` +
       `\nPagamento: ${data.pagamento}`;
     const url = waLink(Cart.whatsappMessage(extra));
 
@@ -106,6 +108,14 @@ CATALOG_READY.then(() => {
       toast('Preencha os campos obrigatórios para continuar.');
       return;
     }
+    const data = Object.fromEntries(new FormData(form));
+    const phone = String(data.telefone || '').replace(/\D/g, '');
+    if (phone.length < 10 || phone.length > 13) {
+      const el = form.elements.telefone;
+      if (el) el.focus();
+      toast('Confira o seu WhatsApp: digite o DDD e o número, por exemplo (14) 99999-9999.');
+      return;
+    }
     const sel = Shipping.selected(units, subtotal);
     if (sel && sel.pending) { toast('Aguarde um instante: estamos calculando o frete.'); return; }
     if (!sel) {
@@ -113,6 +123,12 @@ CATALOG_READY.then(() => {
       toast('Calcule o frete com o seu CEP para continuar.');
       return;
     }
-    submitOrder(Object.fromEntries(new FormData(form)));
+    // O CEP do endereço precisa ser o mesmo usado no cálculo do frete
+    if (Shipping.clean(data.cep) !== sel.cep) {
+      $('#checkoutShip input').focus();
+      toast(`O CEP do endereço é diferente do CEP do frete (${sel.cepLabel}). Calcule o frete de novo com o CEP certo.`);
+      return;
+    }
+    submitOrder(data);
   });
 });

@@ -1,15 +1,33 @@
 /* Página inicial */
+
+/* ---------- Carrossel da entrada: arrastar, setas, bolinhas e troca automática ---------- */
+(() => {
+  const track = document.getElementById('heroTrack');
+  if (!track) return;
+  const slides = [...track.children];
+  const dots = [...document.querySelectorAll('#heroDots button')];
+  const current = () => Math.round(track.scrollLeft / track.clientWidth);
+  const go = (i) => track.scrollTo({ left: ((i + slides.length) % slides.length) * track.clientWidth });
+  const sync = () => { const i = current(); dots.forEach((d, n) => d.setAttribute('aria-current', n === i ? 'true' : 'false')); };
+  track.addEventListener('scroll', () => requestAnimationFrame(sync), { passive: true });
+  dots.forEach((d, n) => d.addEventListener('click', () => { go(n); restart(); }));
+  document.querySelector('.hero-nav--prev').addEventListener('click', () => { go(current() - 1); restart(); });
+  document.querySelector('.hero-nav--next').addEventListener('click', () => { go(current() + 1); restart(); });
+  // Troca sozinho a cada 6 segundos; para enquanto a pessoa mexe e quando pede menos movimento
+  const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let timer = null, paused = false;
+  const restart = () => { clearInterval(timer); if (!calm) timer = setInterval(() => { if (!paused && !document.hidden) go(current() + 1); }, 6000); };
+  const hero = track.parentElement;
+  hero.addEventListener('mouseenter', () => (paused = true));
+  hero.addEventListener('mouseleave', () => (paused = false));
+  hero.addEventListener('touchstart', () => { paused = true; restart(); setTimeout(() => (paused = false), 8000); }, { passive: true });
+  hero.addEventListener('focusin', () => (paused = true));
+  hero.addEventListener('focusout', () => (paused = false));
+  restart();
+})();
 CATALOG_READY.then(() => {
   const available = (slug) => PRODUCTS.filter((p) => p.category === slug && !p.comingSoon);
   const comingSoon = PRODUCTS.filter((p) => p.comingSoon);
-
-  /* ---------- Fachada (vitrine) ---------- */
-  const brands = [...new Set(PRODUCTS.map((p) => p.brand))];
-  $('#showcaseBrands').textContent = brands.join(' · ');
-  $('#showcaseCtas').innerHTML = [
-    ...ACTIVE_CATEGORIES.map((c, i) => `<a class="btn ${i ? 'btn--outline' : ''}" href="catalogo.html?categoria=${c.slug}">${c.short || c.name} ${ICONS.arrowR}</a>`),
-    `<a class="btn btn--whatsapp" href="${waLink('Olá, L&H Cosméticos! Vim pelo site.')}" target="_blank" rel="noopener">${ICONS.whatsapp} WhatsApp</a>`,
-  ].join('');
 
   /* ---------- Vantagens ---------- */
   $('#perks').innerHTML = [
@@ -38,9 +56,52 @@ CATALOG_READY.then(() => {
       </div>
     </section>`;
 
+  /* Com 1 ou 2 produtos à venda, a categoria vira um destaque grande
+     (um cartão pequeno sozinho deixava a faixa vazia) */
+  const featureCard = (p) => {
+    const url = `produto.html?id=${p.id}`;
+    const action = isBuyable(p)
+      ? `<button class="btn" data-add="${p.id}" data-buy>${ICONS.bag} Comprar</button>`
+      : `<a class="btn" href="${url}">${p.comingSoon ? 'Quero ser avisada' : 'Avise-me'}</a>`;
+    return `
+      <article class="feature reveal">
+        <a class="feature__media" href="${url}" aria-label="${escapeHTML(p.name)}">
+          <img src="${IMG(p.images[0], 900)}" ${srcsetAttr(p.images[0], '(max-width:900px) 100vw, 40vw')} alt="${escapeHTML(p.name)}" loading="lazy">
+          <div class="card__badges">${cardBadges(p)}</div>
+        </a>
+        <div class="feature__body">
+          <span class="card__brand">${escapeHTML(p.brand)}</span>
+          <h3><a href="${url}">${escapeHTML(p.name)}</a></h3>
+          <span class="feature__vol">${escapeHTML(p.volume || '')}</span>
+          <p>${p.short || ''}</p>
+          ${priceHTML(p)}
+          ${p.comingSoon ? '<span class="installment">Lançamento em breve</span>' : installmentHTML(p.price)}
+          <div class="feature__actions">
+            ${action}
+            <a class="btn btn--outline" href="${url}">Ver detalhes</a>
+          </div>
+        </div>
+      </article>`;
+  };
+
+  const featureSection = ({ eyebrow, title, href, items, alt }) => `
+    <section class="section ${alt ? 'section--alt' : ''}">
+      <div class="container">
+        <div class="section-head reveal">
+          <div><span class="eyebrow">${eyebrow}</span><h2>${title}</h2></div>
+          ${href ? `<a class="see-all" href="${href}">Ver todos</a>` : ''}
+        </div>
+        <div class="feature-grid ${items.length > 1 ? 'feature-grid--two' : ''}">${items.map(featureCard).join('')}</div>
+      </div>
+    </section>`;
+
   const rows = ACTIVE_CATEGORIES.filter((c) => available(c.slug).length);
   $('#categoryRows').innerHTML = rows
-    .map((c, k) => railSection({ eyebrow: c.tagline, title: c.name, href: `catalogo.html?categoria=${c.slug}`, items: available(c.slug), alt: k % 2 === 1 }))
+    .map((c, k) => {
+      const items = available(c.slug);
+      const opts = { eyebrow: c.tagline, title: c.name, href: `catalogo.html?categoria=${c.slug}`, items, alt: k % 2 === 1 };
+      return items.length <= 2 ? featureSection(opts) : railSection(opts);
+    })
     .join('');
 
   /* ---------- Novidades em breve ---------- */
@@ -59,26 +120,27 @@ CATALOG_READY.then(() => {
   $$('#categoryRows .rail, #comingSoon .rail').forEach(initRail);
   $$('.see-all').forEach((a) => a.insertAdjacentHTML('beforeend', ICONS.arrowR));
 
-  /* ---------- Promo duplo ---------- */
-  $('#promos').innerHTML = [
-    { eyebrow: 'Aconchegante', title: 'Bare Vanilla', text: 'Baunilha cremosa e cashmere: o perfume de pele mais gostoso para o dia a dia.', href: 'produto.html?id=splash-bare-vanilla', image: 'img/produtos/splash-bare-vanilla.webp' },
-    { eyebrow: 'Marcante', title: 'Pure Seduction', text: 'Ameixa vermelha e frésia em uma fragrância frutada que chama atenção.', href: 'produto.html?id=splash-pure-seduction', image: 'img/produtos/splash-pure-seduction.webp' },
-  ].filter((p) => getProduct(p.href.split('=')[1])).map((p, i) => `
-    <a class="promo reveal" style="--d:${i * 0.1}s" href="${p.href}">
+  /* ---------- Promo duplo ----------
+     Só entram fragrâncias que estão à venda; com menos de 2, a seção some
+     (assim nunca convida a "Conferir" um produto que não dá para comprar). */
+  const promos = [
+    { id: 'splash-bare-vanilla', eyebrow: 'Aconchegante', title: 'Bare Vanilla', text: 'Baunilha cremosa e cashmere: o perfume de pele mais gostoso para o dia a dia.' },
+    { id: 'splash-pure-seduction', eyebrow: 'Marcante', title: 'Pure Seduction', text: 'Ameixa vermelha e frésia em uma fragrância frutada que chama atenção.' },
+    { id: 'splash-love-spell', eyebrow: 'Clássico', title: 'Love Spell', text: 'Flor de cerejeira e pêssego: a fragrância mais famosa da Victoria’s Secret.' },
+    { id: 'splash-love-spell-shimmer', eyebrow: 'Com brilho', title: 'Love Spell Shimmer', text: 'O Love Spell de sempre, com um brilho delicado que ilumina a pele.' },
+  ].map((x) => ({ ...x, p: getProduct(x.id) })).filter((x) => x.p && isBuyable(x.p)).slice(0, 2);
+
+  $('#promoSection').hidden = promos.length < 2;
+  $('#promos').innerHTML = promos.length < 2 ? '' : promos.map((x, i) => `
+    <a class="promo reveal" style="--d:${i * 0.1}s" href="produto.html?id=${x.id}">
       <div>
-        <span class="eyebrow">${p.eyebrow}</span>
-        <h3>${p.title}</h3>
-        <p>${p.text}</p>
+        <span class="eyebrow">${x.eyebrow}</span>
+        <h3>${x.title}</h3>
+        <p>${x.text}</p>
         <span class="link-arrow">Conferir ${ICONS.arrowR.replace('<svg', '<svg width="16" height="16"')}</span>
       </div>
-      <img src="${IMG(p.image)}" alt="" loading="lazy">
+      <img src="${IMG(x.p.images[0])}" alt="" loading="lazy">
     </a>`).join('');
-
-  /* ---------- Confiança ---------- */
-  $('#trust').innerHTML = [
-    [ICONS.sparkle, 'Sua seleção de importados', 'Perfumaria e skincare originais', 'Trabalhamos apenas com produtos originais, com procedência garantida.'],
-    [ICONS.whatsapp, 'Atendimento próximo', 'Fale com a gente pelo WhatsApp', 'Tire dúvidas, peça indicações e acompanhe seu pedido.'],
-  ].map(([i, s, t, d], k) => `<div class="trust__item reveal" style="--d:${k * 0.1}s">${i}<small>${s}</small><h3>${t}</h3><p>${d}</p></div>`).join('');
 
   /* ---------- Clube ---------- */
   $('#clubForm').addEventListener('submit', (e) => {

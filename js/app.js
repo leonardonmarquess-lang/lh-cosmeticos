@@ -30,6 +30,18 @@ const ICONS = {
   facebook: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M14 8h3V4h-3a4 4 0 0 0-4 4v3H7v4h3v6h4v-6h3l1-4h-4V8Z"/></svg>',
 };
 
+/* Selo "pix" do rodapé: fundo escuro, símbolo verde-água e a palavra pix */
+const PIX_BADGE = `<span class="pay-badge" role="img" aria-label="Aceitamos Pix" title="Aceitamos Pix">
+  <svg viewBox="0 0 76 30" width="76" height="30" aria-hidden="true">
+    <rect width="76" height="30" rx="5" fill="#1C1819"/>
+    <g transform="translate(17 15) rotate(45)" fill="#32BCAD">
+      <rect x="-7.6" y="-7.6" width="7" height="7" rx="1.8"/><rect x="0.6" y="-7.6" width="7" height="7" rx="1.8"/>
+      <rect x="-7.6" y="0.6" width="7" height="7" rx="1.8"/><rect x="0.6" y="0.6" width="7" height="7" rx="1.8"/>
+    </g>
+    <text x="33" y="20" fill="#fff" font-family="'DM Sans', Arial, sans-serif" font-size="15" font-weight="700" letter-spacing="0.3">pix</text>
+  </svg>
+</span>`;
+
 /* ---------- Utilitários ---------- */
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -42,7 +54,7 @@ const srcset = (id) => (isRemote(id) ? [480, 800, 1200].map((w) => `${IMG(id, w)
 const srcsetAttr = (id, sizes) => (isRemote(id) ? `srcset="${srcset(id)}" sizes="${sizes}"` : '');
 const LOGO = (size = '') => `
   <img class="logo__mark" src="img/logo-mark.svg" alt="" ${size}>
-  <span class="logo__text"><span class="logo__name">L&amp;H</span><span class="logo__sub">COSMÉTICOS</span></span>`;
+  <span class="logo__text"><span class="logo__name">L&amp;H</span><span class="logo__sub">Cosméticos</span></span>`;
 const installmentHTML = (price) =>
   STORE.installments > 1
     ? `<span class="installment">ou ${STORE.installments}x de <b>${BRL(installmentValue(price))}</b>${STORE.interestRate ? '' : ' sem juros'}</span>`
@@ -62,14 +74,27 @@ const Cart = {
     try { localStorage.setItem(this.key, JSON.stringify(lines)); } catch {}
     document.dispatchEvent(new CustomEvent('cart:change'));
   },
+  /* Só itens que ainda dá para comprar (não esgotados, não "Em breve",
+     não ocultos), com a quantidade limitada ao estoque atual. */
   items() {
     return this.read()
       .map((l) => ({ product: getProduct(l.id), qty: l.qty }))
-      .filter((l) => l.product)
+      .filter((l) => l.product && isBuyable(l.product))
+      .map((l) => ({ ...l, qty: Math.min(l.qty, l.product.stock) }))
       .map((l) => ({ ...l, total: l.product.price * l.qty }));
   },
-  count() { return this.read().reduce((n, l) => n + l.qty, 0); },
+  count() { return this.items().reduce((n, l) => n + l.qty, 0); },
   subtotal() { return this.items().reduce((s, l) => s + l.total, 0); },
+  /* Depois que o estoque do painel carrega: tira da sacola o que ficou
+     indisponível e ajusta quantidades acima do estoque, avisando a cliente. */
+  sync() {
+    const raw = this.read();
+    const ok = this.items();
+    const changed = raw.length !== ok.length || ok.some((l) => raw.find((r) => r.id === l.product.id).qty !== l.qty);
+    if (!changed) return;
+    this.write(ok.map((l) => ({ id: l.product.id, qty: l.qty })));
+    toast('Alguns produtos da sua sacola esgotaram ou mudaram de quantidade. Atualizamos a sacola para você.');
+  },
   add(id, qty = 1) {
     const lines = this.read();
     const line = lines.find((l) => l.id === id);
@@ -155,7 +180,7 @@ const Shipping = {
         const t = setTimeout(() => ctrl.abort(), 8000);
         const r = await fetch(`${SUPABASE.url}/functions/v1/frete`, {
           method: 'POST',
-          headers: { apikey: SUPABASE.anonKey, Authorization: `Bearer ${SUPABASE.anonKey}`, 'Content-Type': 'application/json' },
+          headers: { apikey: SUPABASE.anonKey, 'Content-Type': 'application/json' },
           body: JSON.stringify({ cep, units }),
           signal: ctrl.signal,
         });
@@ -167,6 +192,8 @@ const Shipping = {
       } catch { /* cai na estimativa */ }
       // Sem resposta válida: usa a tabela estimada (e não tenta de novo por alguns minutos)
       const all = this.readCache();
+      // Limpa cotações vencidas para não acumular no navegador
+      Object.keys(all).forEach((k) => { if (Date.now() - all[k].ts >= this.ttl) delete all[k]; });
       all[key] = options
         ? { ts: Date.now(), options }
         : { ts: Date.now() - this.ttl + 5 * 60 * 1000, options: this.estimate(cep, units) || [] };
@@ -177,15 +204,19 @@ const Shipping = {
     return this.inflight[key];
   },
   /* Garante a cotação antes de mostrar (usado ao clicar em Calcular) */
+  /* A função de frete cota no máximo 20 frascos; acima disso usa a tabela
+     (que escala pela quantidade) para não cobrar frete de 20 num pedido maior. */
+  maxLiveUnits: 20,
+  useLive(units) { return this.live && units <= this.maxLiveUnits; },
   async ensure(cep, units) {
-    if (this.live && !this.cached(cep, units)) await this.fetchLive(cep, units);
+    if (this.useLive(units) && !this.cached(cep, units)) await this.fetchLive(cep, units);
   },
 
   /* Opções finais: cotação real (ou estimativa) + taxa extra + frete grátis */
   options(cep, units = 1, subtotal = 0) {
     let base = null;
     let pending = false;
-    if (this.live) {
+    if (this.useLive(units)) {
       base = this.cached(cep, units);
       if (!base) { pending = true; this.fetchLive(cep, units); base = this.estimate(cep, units); }
     } else base = this.estimate(cep, units);
@@ -262,6 +293,8 @@ function mountShipCalc(el, { getUnits = () => 1, getSubtotal = () => 0, title = 
     if (cep.length !== 8) { out.innerHTML = '<p class="shipcalc__err">Digite um CEP válido com 8 números.</p>'; input.focus(); return; }
     out.innerHTML = '<p class="shipcalc__place">Calculando…</p>';
     const [info] = await Promise.all([Shipping.lookup(cep), Shipping.ensure(cep, getUnits())]);
+    // Se a cliente trocou o CEP enquanto calculava, ignora esta resposta antiga
+    if (Shipping.clean(input.value) !== cep) return;
     if (info.invalid) { out.innerHTML = '<p class="shipcalc__err">CEP não encontrado. Confira os números.</p>'; return; }
     const prev = Shipping.get();
     Shipping.save({ cep, place: info.place || '', street: info.street || '', district: info.district || '', option: (prev && prev.option) || 'pac' });
@@ -407,7 +440,7 @@ function renderFooter() {
         </div>
         <div class="footer__bottom">
           <span>© ${new Date().getFullYear()} L&amp;H Cosméticos. Todos os direitos reservados.</span>
-          <div class="payments">${(STORE.installments > 1 ? ['Pix', 'Visa', 'Mastercard', 'Elo'] : ['Pagamento via Pix']).map((x) => `<span>${x}</span>`).join('')}</div>
+          <div class="payments"><span class="payments__label">Formas de pagamento</span>${PIX_BADGE}${STORE.installments > 1 ? ['Visa', 'Mastercard', 'Elo'].map((x) => `<span>${x}</span>`).join('') : ''}</div>
         </div>
       </div>
     </footer>
@@ -545,15 +578,21 @@ function addToCart(id, qty = 1, { openDrawer = true } = {}) {
 }
 
 /* ---------- Card de produto ---------- */
-function productCard(p, { delay = 0 } = {}) {
+function cardBadges(p) {
   const off = discountPct(p);
-  const soon = !!p.comingSoon;
-  const out = !soon && p.stock <= 0;
-  const badges = soon ? '<span class="badge badge--soon">Em breve</span>' : out ? '<span class="badge badge--out">Esgotado</span>' : [
+  if (p.comingSoon) return '<span class="badge badge--soon">Em breve</span>';
+  if (p.stock <= 0) return '<span class="badge badge--out">Esgotado</span>';
+  return [
     off ? `<span class="badge badge--sale">−${off}%</span>` : '',
     p.badges.includes('novo') ? '<span class="badge">Novo</span>' : '',
     p.badges.includes('mais-vendido') && !off ? '<span class="badge">Mais vendido</span>' : '',
   ].join('');
+}
+
+function productCard(p, { delay = 0 } = {}) {
+  const soon = !!p.comingSoon;
+  const out = !soon && p.stock <= 0;
+  const badges = cardBadges(p);
   const alt = p.images[1] ? `<img class="alt" src="${IMG(p.images[1], 700)}" alt="" loading="lazy" aria-hidden="true">` : '';
   return `
     <article class="card reveal ${out ? 'is-out' : ''} ${soon ? 'is-soon' : ''}" style="--d:${delay}s">
@@ -653,15 +692,41 @@ document.addEventListener('click', (e) => {
   if (t === null) { if (e.target.id === 'overlay') close(); return; }
   if (t.dataset.open) { e.preventDefault(); open(t.dataset.open); }
   else if (t.hasAttribute('data-close')) close();
-  else if (t.dataset.add) { e.preventDefault(); addToCart(t.dataset.add, 1, { openDrawer: false }); }
+  // "Comprar" (data-buy) abre a sacola; o botão pequeno de sacola só avisa
+  else if (t.dataset.add) { e.preventDefault(); addToCart(t.dataset.add, 1, { openDrawer: 'buy' in t.dataset }); }
   else if (t.dataset.qty) {
     const line = Cart.read().find((l) => l.id === t.dataset.qty);
-    if (line) Cart.set(line.id, line.qty + Number(t.dataset.delta));
+    const p = getProduct(t.dataset.qty);
+    if (!line || !p) return;
+    const next = line.qty + Number(t.dataset.delta);
+    if (next > p.stock) { toast(`Temos só ${p.stock} ${p.stock === 1 ? 'unidade' : 'unidades'} de ${escapeHTML(p.name)} em estoque.`); return; }
+    Cart.set(line.id, next);
   } else if (t.dataset.remove) Cart.remove(t.dataset.remove);
 });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
 document.addEventListener('cart:change', () => { updateCartCount(); if (openPanel?.id === 'cart') renderCart(); });
 addEventListener('storage', (e) => { if (e.key === Cart.key) { updateCartCount(); renderCart(); } });
+
+/* ---------- Título da aba: chama a cliente de volta quando ela troca de aba ---------- */
+(() => {
+  if (/admin\.html/.test(location.pathname)) return; // painel administrativo fica com o título normal
+  // Frases curtas, alternando a cada 3 segundos enquanto a aba está em segundo plano
+  const frases = ['Volte!', 'Não perca...'];
+  let original = document.title;
+  let timer = null;
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      original = document.title; // guarda o título atual (algumas páginas mudam o título depois de carregar)
+      let i = 0;
+      document.title = frases[0];
+      clearInterval(timer);
+      timer = setInterval(() => { i = (i + 1) % frases.length; document.title = frases[i]; }, 3000);
+    } else {
+      clearInterval(timer);
+      document.title = original;
+    }
+  });
+})();
 
 /* ---------- Inicialização ---------- */
 renderHeader();
@@ -670,5 +735,9 @@ initHeader();
 updateCartCount();
 document.addEventListener('DOMContentLoaded', () => {
   // As páginas desenham os produtos depois de CATALOG_READY; observa depois disso
-  CATALOG_READY.then(() => setTimeout(() => { observeReveals(); initParallax(); }, 0));
+  CATALOG_READY.then(() => {
+    Cart.sync();
+    updateCartCount();
+    setTimeout(() => { observeReveals(); initParallax(); }, 0);
+  });
 });
