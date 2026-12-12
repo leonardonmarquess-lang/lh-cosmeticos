@@ -6,11 +6,12 @@
    ========================================================= */
 :root {
   /* ---- Paleta da identidade ---- */
-  --marfim: #FAF6F1;      /* fundo principal */
-  --nude: #E6DCCF;        /* areia: blocos e detalhes (antes nude rosado #E8D5CC) */
-  --nude-suave: #EFE8DF;  /* areia clara: faixas alternadas (antes #F2E7E1) */
-  --cacau: #3B2C28;       /* topo e rodapé escuros */
-  --cacau-texto: #EDE3D7; /* texto claro sobre o cacau */
+  --marfim: #FFFFFF;      /* porcelana: fundo principal (as fotos dos produtos têm fundo branco e se fundem) */
+  --nude: #ECE8E4;        /* névoa média: blocos e detalhes, sem puxar para o bege */
+  --nude-suave: #F6F4F2;  /* névoa: faixas alternadas */
+  --cacau: #1C1819;       /* ônix: topo e rodapé (preto e rosa de perfumaria) */
+  --cacau-texto: #EFEAE6; /* texto claro sobre o ônix */
+  --hero-bg: #F8F6F4;     /* fundo do carrossel */
   --dourado-claro: #D9B97E; /* títulos e ícones sobre o cacau */
   --texto: #1C1819;       /* textos e títulos */
   --champanhe: #B8975E;   /* só detalhes finos: linhas, ícones, selo */
@@ -1133,10 +1134,10 @@ h1 em, h2 em, .display em { font-family: inherit; font-weight: inherit; backgrou
 .topbar a, .topbar span { color: var(--cacau-texto); }
 .topbar svg, .topbar .wa-ico { color: var(--dourado-claro); }
 .topbar a:hover { color: #fff; }
-.header { background: rgba(241, 235, 227, 0.97); border-bottom-color: rgba(28, 24, 25, 0.10); }
+.header { background: rgba(255, 255, 255, 0.97); border-bottom-color: rgba(28, 24, 25, 0.08); }
 .catnav { background: transparent; }
-.search-panel, .mobile-menu { background: #F1EBE3; }
-.searchbox, .header .searchbox { background: rgba(255, 255, 255, 0.6); }
+.search-panel, .mobile-menu { background: #FFFFFF; }
+.searchbox, .header .searchbox { background: var(--nude-suave); }
 .footer { background: var(--cacau); color: var(--cacau-texto); border-top: 0; }
 .footer a, .footer p, .footer__bottom, .footer span { color: var(--cacau-texto); }
 .footer a:hover { color: #fff; }
@@ -1187,8 +1188,10 @@ h1 em, h2 em, .display em { font-family: inherit; font-weight: inherit; backgrou
   .price { font-size: 18px; }
   .perks .container { gap: 0; }
   .perk { padding: 18px 10px; }
-  /* Cartão inteiro já leva ao produto: no celular, sem botões dentro do cartão */
-  .card__actions { display: none; }
+  /* Celular: botão do cartão ocupando a largura toda ("Comprar" ou "Quero ser avisada") */
+  .card__actions { display: flex; padding-top: 12px; }
+  .card__actions .btn, .card__actions .btn--sm { flex: 1; min-width: 0; min-height: 44px; padding: 0 4px; font-size: 14px !important; font-weight: 700; letter-spacing: 0; white-space: nowrap; border-radius: 10px; justify-content: center; }
+  .card.is-soon .card__actions .btn, .card.is-out .card__actions .btn { font-size: 12.5px !important; }
   .card__body { padding: 14px 12px 16px; }
   .section-head h2 { font-size: 30px; }
   .showcase__ctas { grid-template-columns: 1fr; }
@@ -1215,6 +1218,15 @@ h1 em, h2 em, .display em { font-family: inherit; font-weight: inherit; backgrou
 .card:active, .card:focus-within, .card.reveal.is-in:active, .card.reveal.is-in:focus-within { transform: scale(1.015); border-color: var(--rose); box-shadow: 0 10px 24px rgba(219, 107, 137, 0.16); }
 .card:active .card__name, .card:focus-within .card__name { color: var(--rose-texto); }
 .card__name:hover { text-decoration: none; }
+/* Inclinação 3D (controlada pelo js/app.js): a foto e o nome "saltam" para a frente */
+.card { transform-style: preserve-3d; will-change: transform; transition: transform 0.35s cubic-bezier(.2,.7,.2,1), border-color 0.3s, box-shadow 0.3s; }
+.card .card__media img { transition: transform 0.45s cubic-bezier(.2,.7,.2,1); }
+.card.is-tilting { border-color: var(--rose); box-shadow: 0 18px 36px rgba(28, 24, 25, 0.12); }
+.card.is-tilting .card__media img { transform: scale(1.06) translateY(-3px); }
+.card.is-tilting .card__name { color: var(--rose-texto); }
+/* A inclinação substitui o "crescer" antigo do cartão */
+@media (hover: hover) { .card:hover, .card.reveal.is-in:hover { transform: none; } }
+.card:active, .card:focus-within, .card.reveal.is-in:active, .card.reveal.is-in:focus-within { transform: none; }
 /* A faixa de produtos precisa de espaço para o cartão crescer sem ser cortado */
 .rail { padding-top: 8px; padding-bottom: 16px; }
 
@@ -1229,6 +1241,10 @@ h1 em, h2 em, .display em { font-family: inherit; font-weight: inherit; backgrou
 .hero-track { display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scroll-behavior: smooth;
   overscroll-behavior-x: contain; scrollbar-width: none; }
 .hero-track::-webkit-scrollbar { display: none; }
+/* Perspectiva para o giro 3D dos banners (o giro é calculado no js/home.js conforme o arraste) */
+.hero-track { perspective: 1400px; perspective-origin: 50% 50%; }
+.hero-slide { backface-visibility: hidden; will-change: transform; overflow: hidden; }
+.hero-slide__art { transition: transform 0.45s cubic-bezier(.2,.7,.2,1); will-change: transform; }
 .hero-slide { flex: 0 0 100%; scroll-snap-align: start; scroll-snap-stop: always; display: grid; grid-template-columns: 48% 52%;
   align-items: center; color: inherit; text-decoration: none; aspect-ratio: 2000 / 435; max-height: 600px; background: var(--hero-bg, #F4EEE7); }
 .hero-slide__art { height: 100%; width: 100%; background-repeat: no-repeat;
@@ -1337,7 +1353,7 @@ h1 em, h2 em, .display em { font-family: inherit; font-weight: inherit; backgrou
   .hero-slide--splash .hero-slide__art { height: auto; width: min(calc(100% - 380px), 2.2 * clamp(260px, 22vw, 400px)); }
   .hero-slide--skin .hero-slide__art { height: auto; width: min(calc(100% - 380px), 2.47 * clamp(260px, 22vw, 400px), 940px); }
   .hero-slide__text { flex: 1 1 360px; max-width: 600px; }
-  .hero-dots { left: 50%; right: auto; transform: translateX(-50%); bottom: 10px; padding: 5px 8px; border-radius: 999px; background: rgba(244, 238, 231, 0.85); }
+  .hero-dots { left: 50%; right: auto; transform: translateX(-50%); bottom: 10px; padding: 5px 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.85); }
 }
 @media (max-width: 700px) {
   /* Foto do celular com bordas esfumadas (laterais e embaixo), sem "retângulo" rosado sobre a areia */
@@ -1352,6 +1368,51 @@ h1 em, h2 em, .display em { font-family: inherit; font-weight: inherit; backgrou
   .hero-slide--skin .hero-slide__art { aspect-ratio: 2.5; background-position: 9.5% 100%; }
   .hero-slide__brand { font-size: 18px; }
   .hero-slide__title { font-size: 38px; }
+}
+
+/* ---------- Mais peso, menos traço fino ---------- */
+.price, .feature__body .price, .pdp__price .price, .drawer__total strong, .summary__row--total strong, .line-item__price { font-weight: 700; letter-spacing: -0.01em; }
+.price s { font-weight: 500; }
+.installment { color: var(--text-2); font-weight: 500; }
+.installment b { color: var(--rose-texto); font-weight: 700; }
+/* Cartões sem contorno fino: sombra suave no lugar da linha */
+.card, .feature { border-color: transparent; box-shadow: 0 2px 14px rgba(28, 24, 25, 0.07); }
+.perks .container { border-color: transparent; box-shadow: 0 2px 14px rgba(28, 24, 25, 0.06); }
+/* Botões de contorno e títulos com traço mais firme */
+.btn--outline, .card__actions .btn--outline { border-width: 1.5px; border-color: rgba(28, 24, 25, 0.55); font-weight: 600; }
+h2, .section-head h2 { font-weight: 600; }
+.icon-btn svg { stroke-width: 1.8; }
+
+/* ---------- Barra de aplicativo (celular) ---------- */
+.appbar { display: none; }
+@media (max-width: 900px) {
+  .appbar { display: grid; grid-template-columns: repeat(5, 1fr); align-items: end; position: fixed; left: 0; right: 0; bottom: 0; z-index: 61;
+    height: calc(64px + env(safe-area-inset-bottom)); padding: 0 6px env(safe-area-inset-bottom);
+    background: #FFFFFF; border-top: 1px solid rgba(28, 24, 25, 0.06); box-shadow: 0 -6px 20px rgba(28, 24, 25, 0.06); }
+  .appbar__item { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; height: 64px;
+    background: none; border: 0; padding: 0; color: #6B6163; font-family: var(--sans); font-size: 11.5px; font-weight: 600; letter-spacing: 0; text-decoration: none; cursor: pointer; }
+  .appbar__item svg { width: 24px; height: 24px; }
+  .appbar__item.is-active { color: var(--rose-texto); }
+  .appbar__item--main { justify-content: flex-end; padding-bottom: 9px; color: var(--texto); }
+  .appbar__main-ico { display: grid; place-items: center; width: 58px; height: 58px; margin-top: -26px; border-radius: 50%;
+    background: var(--rose); color: #fff; border: 4px solid #fff; box-shadow: 0 6px 16px rgba(219, 107, 137, 0.35); }
+  .appbar__main-ico svg { width: 26px; height: 26px; }
+  .appbar__bag { position: relative; display: inline-flex; }
+  .appbar__count { position: absolute; top: -6px; right: -9px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px;
+    background: var(--rose); color: #fff; font-size: 11px; font-weight: 700; display: grid; place-items: center; line-height: 1; }
+  .appbar__count[hidden] { display: none; }
+  .appbar__item:active { transform: scale(0.94); }
+  /* Espaço para a barra e para o que flutua acima dela */
+  body.has-appbar { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
+  body.has-appbar .wa-float { --wa-bottom: calc(76px + env(safe-area-inset-bottom)); }
+  body.has-appbar.has-sticky-buy .wa-float { bottom: calc(var(--wa-bottom) + 76px); }
+  body.has-appbar .sticky-buy { bottom: calc(64px + env(safe-area-inset-bottom)); padding-bottom: 10px; transform: translateY(calc(100% + 90px)); }
+  body.has-appbar .sticky-buy.is-visible { transform: none; }
+  body.has-appbar .toast { bottom: calc(84px + env(safe-area-inset-bottom)); }
+}
+/* App instalado na tela inicial: respeita o recorte do topo do iPhone */
+@media (display-mode: standalone) {
+  .topbar { padding-top: env(safe-area-inset-top); }
 }
 
 @media (prefers-reduced-motion: reduce) {
