@@ -123,6 +123,139 @@ const Cart = {
   },
 };
 
+/* ---------- Conta da cliente (Supabase Auth) ----------
+   Cadastro com e-mail e senha, sessão guardada no navegador,
+   perfil (dados de entrega) e pedidos. Tabelas em supabase/pedidos.sql. */
+const ORDER_STATUS = {
+  recebido: { label: 'Pedido recebido', short: 'Recebido' },
+  pago: { label: 'Pagamento confirmado', short: 'Pago' },
+  separando: { label: 'Em separação', short: 'Separando' },
+  enviado: { label: 'Enviado', short: 'Enviado' },
+  entregue: { label: 'Entregue', short: 'Entregue' },
+  cancelado: { label: 'Cancelado', short: 'Cancelado' },
+};
+const ORDER_STEPS = ['recebido', 'pago', 'separando', 'enviado', 'entregue'];
+
+const Account = {
+  key: 'lh_session',
+  get session() { try { return JSON.parse(localStorage.getItem(this.key)); } catch { return null; } },
+  set session(s) { s ? localStorage.setItem(this.key, JSON.stringify(s)) : localStorage.removeItem(this.key); document.dispatchEvent(new CustomEvent('account:change')); },
+  get loggedIn() { return !!this.session; },
+  get user() { const s = this.session; return s ? s.user : null; },
+  // Tradução das mensagens do Supabase
+  message(j, fallback) {
+    const m = (j && (j.error_description || j.msg || j.message || j.error)) || '';
+    if (/invalid login credentials/i.test(m)) return 'E-mail ou senha incorretos.';
+    if (/email not confirmed/i.test(m)) return 'Confirme seu e-mail pelo link que enviamos antes de entrar.';
+    if (/already registered|already been registered|user_already_exists/i.test(m)) return 'Este e-mail já tem cadastro. Entre com sua senha ou use "Esqueci minha senha".';
+    if (/password should be at least|weak_password/i.test(m)) return 'A senha precisa ter pelo menos 6 caracteres.';
+    if (/rate limit|too many/i.test(m)) return 'Muitas tentativas seguidas. Aguarde alguns minutos e tente de novo.';
+    if (/signups not allowed|signup is disabled/i.test(m)) return 'O cadastro ainda não está liberado. Fale com a gente pelo WhatsApp.';
+    if (/invalid email|unable to validate email/i.test(m)) return 'Confira o e-mail digitado.';
+    return fallback || 'Não foi possível concluir. Verifique a internet e tente de novo.';
+  },
+  async auth(path, { method = 'POST', body, token } = {}) {
+    const r = await fetch(`${SUPABASE.url}/auth/v1/${path}`, {
+      method,
+      headers: { apikey: SUPABASE.anonKey, 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+      body: body ? JSON.stringify(body) : undefined,
+    });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(this.message(j));
+    return j;
+  },
+  keep(j) {
+    const u = j.user || {};
+    this.session = {
+      access: j.access_token, refresh: j.refresh_token, exp: Date.now() + ((j.expires_in || 3600) - 60) * 1000,
+      user: { id: u.id, email: u.email, nome: (u.user_metadata || {}).nome || '', telefone: (u.user_metadata || {}).telefone || '' },
+    };
+  },
+  async signIn(email, password) { this.keep(await this.auth('token?grant_type=password', { body: { email, password } })); },
+  // Devolve { confirm: true } quando o Supabase pede confirmação por e-mail
+  async signUp({ nome, telefone, email, password }) {
+    const j = await this.auth(`signup?redirect_to=${encodeURIComponent(location.origin + '/conta.html')}`, { body: { email, password, data: { nome, telefone } } });
+    if (j.access_token) { this.keep(j); return { confirm: false }; }
+    return { confirm: true };
+  },
+  async recover(email) { await this.auth(`recover?redirect_to=${encodeURIComponent(location.origin + '/conta.html')}`, { body: { email } }); },
+  async setPassword(token, password) { await this.auth('user', { method: 'PUT', token, body: { password } }); },
+  async token() {
+    const s = this.session;
+    if (!s) return null;
+    if (Date.now() < s.exp) return s.access;
+    try {
+      const j = await this.auth('token?grant_type=refresh_token', { body: { refresh_token: s.refresh } });
+      this.keep(j);
+      return j.access_token;
+    } catch { this.session = null; return null; }
+  },
+  async signOut() {
+    const t = this.session && this.session.access;
+    this.session = null;
+    if (t) fetch(`${SUPABASE.url}/auth/v1/logout`, { method: 'POST', headers: { apikey: SUPABASE.anonKey, Authorization: `Bearer ${t}` } }).catch(() => {});
+  },
+  // Chamadas ao banco com a sessão da cliente (ou como visitante)
+  async rest(path, { method = 'GET', body, prefer } = {}) {
+    const token = await this.token();
+    const r = await fetch(`${SUPABASE.url}/rest/v1/${path}`, {
+      method,
+      headers: {
+        apikey: SUPABASE.anonKey, 'Content-Type': 'application/json',
+        Authorization: `Bearer ${token || SUPABASE.anonKey}`, ...(prefer ? { Prefer: prefer } : {}),
+      },
+      body: body ? JSON.stringify(body) : undefined,
+      cache: 'no-store',
+    });
+    const j = await r.json().catch(() => null);
+    if (!r.ok) throw new Error(this.message(j, 'Não foi possível carregar. Verifique a internet e tente de novo.'));
+    return j;
+  },
+  async profile() {
+    if (!this.loggedIn) return null;
+    const rows = await this.rest(`profiles?id=eq.${this.user.id}&select=*`);
+    return (rows && rows[0]) || null;
+  },
+  async saveProfile(data) {
+    if (!this.loggedIn) return;
+    await this.rest('profiles', { method: 'POST', prefer: 'resolution=merge-duplicates,return=minimal', body: { id: this.user.id, ...data, updated_at: new Date().toISOString() } });
+  },
+  async orders() { return this.rest('orders?select=*&order=created_at.desc'); },
+  async createOrder(payload) { return this.rest('rpc/create_order', { method: 'POST', body: { p: payload } }); },
+  async track(code, phone) {
+    const rows = await this.rest('rpc/track_order', { method: 'POST', body: { p_code: code, p_phone: phone } });
+    return (rows && rows[0]) || null;
+  },
+};
+
+/* Linha do tempo do pedido (usada na conta e no acompanhamento) */
+function orderTimeline(o) {
+  const hist = Array.isArray(o.status_history) ? o.status_history : [];
+  const when = (st) => { const h = hist.filter((x) => x.status === st).pop(); return h ? new Date(h.at).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' }) : ''; };
+  if (o.status === 'cancelado') return `<div class="order-cancel">Pedido cancelado${when('cancelado') ? ` em ${when('cancelado')}` : ''}. Se tiver dúvidas, fale com a gente no WhatsApp.</div>`;
+  const cur = ORDER_STEPS.indexOf(o.status);
+  return `<ol class="order-steps">${ORDER_STEPS.map((st, i) => `
+    <li class="${i < cur ? 'is-done' : i === cur ? 'is-current' : ''}">
+      <span class="order-steps__dot">${i <= cur ? CHECK_SVG : ''}</span>
+      <span class="order-steps__txt"><strong>${ORDER_STATUS[st].short}</strong>${when(st) ? `<small>${when(st)}</small>` : ''}</span>
+    </li>`).join('')}</ol>`;
+}
+function trackingBlock(o) {
+  if (!o.tracking_code) return o.status === 'enviado' || o.status === 'entregue' ? '<p class="order-track__wait">O código de rastreio aparece aqui assim que for cadastrado.</p>' : '';
+  return `<div class="order-track">
+    <div><small>Código de rastreio</small><strong>${escapeHTML(o.tracking_code)}</strong></div>
+    <a class="btn btn--sm" href="https://rastreamento.correios.com.br/app/index.php" target="_blank" rel="noopener" data-copy-track="${escapeHTML(o.tracking_code)}">Rastrear nos Correios</a>
+  </div>`;
+}
+// Ao rastrear, o código já vai copiado (o site dos Correios pede para colar)
+document.addEventListener('click', (e) => {
+  const a = e.target.closest('[data-copy-track]');
+  if (!a) return;
+  const code = a.dataset.copyTrack;
+  if (navigator.clipboard) navigator.clipboard.writeText(code).catch(() => {});
+  toast(`Código ${escapeHTML(code)} copiado. No site dos Correios, é só colar.`, { type: 'success' });
+});
+
 /* ---------- Frete por CEP ----------
    Valores vêm de SHIPPING (data.js). A cidade é consultada no ViaCEP
    (opcional: se falhar, o cálculo continua pela tabela). */
@@ -359,7 +492,7 @@ function renderHeader() {
         <a href="index.html" class="logo" aria-label="L&amp;H Cosméticos — página inicial">${LOGO()}</a>
         <div class="header__actions">
           <button class="icon-btn search-toggle" data-open="search" aria-label="Buscar" data-tip="Buscar">${ICONS.search}</button>
-          <a class="icon-btn icon-btn--account" href="contato.html" aria-label="Atendimento" data-tip="Atendimento">${ICONS.user}</a>
+          <a class="icon-btn icon-btn--account" href="conta.html" aria-label="Minha conta" data-tip="Minha conta">${ICONS.user}</a>
           <button class="icon-btn" data-open="cart" aria-label="Abrir sacola" data-tip="Sacola">${ICONS.bag}<span class="cart-count" id="cartCount">0</span></button>
         </div>
       </div>
@@ -374,6 +507,7 @@ function renderHeader() {
       <nav>
         <a href="index.html">Início ${ICONS.arrowR}</a>
         ${nav.map(([h, l]) => `<a href="${h}">${l} ${ICONS.arrowR}</a>`).join('')}
+        <a href="conta.html">Minha conta e pedidos ${ICONS.arrowR}</a>
         <a href="faq.html">Dúvidas frequentes ${ICONS.arrowR}</a>
         <a href="entrega.html">Entrega e trocas ${ICONS.arrowR}</a>
       </nav>
@@ -435,10 +569,13 @@ function renderFooter() {
             <li><a href="contato.html">Contato</a></li>
           </ul></div>
           <div><h4>Ajuda</h4><ul>
+            <li><a href="conta.html">Minha conta</a></li>
+            <li><a href="conta.html#acompanhar">Acompanhar pedido</a></li>
             <li><a href="faq.html">Perguntas frequentes</a></li>
             <li><a href="entrega.html">Entrega e envio</a></li>
             <li><a href="entrega.html#trocas">Trocas e devoluções</a></li>
             <li><a href="${waLink('Olá! Preciso de ajuda.')}" target="_blank" rel="noopener">Atendimento WhatsApp</a></li>
+            <li><a href="privacidade.html">Política de privacidade</a></li>
           </ul></div>
         </div>
         <div class="footer__bottom">

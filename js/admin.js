@@ -198,6 +198,8 @@
     list.inert = !loaded;
     list.style.opacity = loaded ? '' : '0.5';
     if (!loaded) setStatus('Não foi possível carregar o estoque. Verifique a internet e recarregue a página para editar.', 'is-err');
+    // Já conta os pedidos novos para mostrar o número na aba
+    if (!DEMO) loadOrders();
   }
 
   $('#loginForm').addEventListener('submit', async (e) => {
@@ -213,6 +215,127 @@
   });
 
   $('#logoutBtn').addEventListener('click', () => { Auth.set(null); showLogin(); });
+
+  /* ---------- Pedidos ---------- */
+  const STATUS = {
+    recebido: 'Pedido recebido', pago: 'Pagamento confirmado', separando: 'Em separação',
+    enviado: 'Enviado', entregue: 'Entregue', cancelado: 'Cancelado',
+  };
+  let orders = [];
+  let filter = 'abertos';
+  const fmtPhone = (d) => { d = String(d || '').replace(/^55(?=\d{10,11}$)/, ''); return d.length === 11 ? `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}` : d.length === 10 ? `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}` : d; };
+  const waTo = (phone, text) => `https://wa.me/${String(phone).length <= 11 ? '55' + phone : phone}?text=${encodeURIComponent(text)}`;
+  const when = (d) => new Date(d).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+
+  async function api(path, opts = {}) {
+    const token = await Auth.token();
+    if (!token) { showLogin('Sua sessão expirou. Entre novamente.'); throw new Error('sessão'); }
+    const r = await fetch(`${SUPABASE.url}/rest/v1/${path}`, {
+      method: opts.method || 'GET',
+      headers: { apikey: SUPABASE.anonKey, Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+      body: opts.body ? JSON.stringify(opts.body) : undefined,
+      cache: 'no-store',
+    });
+    if (r.status === 401 || r.status === 403) throw new Error('Sem permissão. Confira se o seu e-mail está cadastrado como administradora.');
+    if (r.status === 404) throw new Error('A tabela de pedidos ainda não foi criada. Rode o arquivo supabase/pedidos.sql no Supabase.');
+    if (!r.ok) throw new Error('Não foi possível carregar. Verifique a internet e tente de novo.');
+    return r.status === 204 ? null : r.json().catch(() => null);
+  }
+
+  // Mensagem pronta para avisar a cliente no WhatsApp
+  function notifyText(o) {
+    const first = (o.nome || '').split(' ')[0];
+    const base = `Olá, ${first}! Aqui é da L&H Cosméticos. Seu pedido ${o.code}`;
+    if (o.status === 'pago') return `${base} teve o pagamento confirmado. Já vamos separar seus produtos!`;
+    if (o.status === 'separando') return `${base} está em separação.`;
+    if (o.status === 'enviado') return `${base} foi enviado!${o.tracking_code ? ` Código de rastreio: ${o.tracking_code}` : ''}\nVocê acompanha em https://lhcosmeticos.com.br/conta.html?pedido=${o.code}#acompanhar`;
+    if (o.status === 'entregue') return `${base} consta como entregue. Esperamos que você ame! Qualquer coisa, estamos por aqui.`;
+    if (o.status === 'cancelado') return `${base} foi cancelado. Se tiver dúvidas, é só responder esta mensagem.`;
+    return `${base} foi recebido! Para pagar, use a chave Pix que vamos enviar. Total: ${BRL(o.total)}.`;
+  }
+
+  function orderHTML(o) {
+    const items = (o.items || []).map((it) => `<li>${it.qty}x ${esc(it.name)} <b>${BRL(it.price * it.qty)}</b></li>`).join('');
+    return `
+      <article class="adm-order adm-order--${o.status}" data-id="${o.id}">
+        <header class="adm-order__head">
+          <div><strong>${esc(o.code)}</strong><small>${when(o.created_at)}</small></div>
+          <span class="adm-chip is-${o.status}">${STATUS[o.status] || o.status}</span>
+          <strong class="adm-order__total">${BRL(o.total)}</strong>
+        </header>
+        <div class="adm-order__body">
+          <div class="adm-order__who">
+            <b>${esc(o.nome)}</b>
+            <a href="${waTo(o.telefone, `Olá, ${(o.nome || '').split(' ')[0]}! Aqui é da L&H Cosméticos, sobre o pedido ${o.code}.`)}" target="_blank" rel="noopener">${fmtPhone(o.telefone)}</a>
+            ${o.email ? `<span>${esc(o.email)}</span>` : ''}
+            <span>${esc(o.endereco || '')}, nº ${esc(o.numero || '')}${o.complemento ? ` · ${esc(o.complemento)}` : ''}</span>
+            <span>${esc(o.cidade || '')} · CEP ${esc(o.cep || '')}</span>
+            <span>${esc(o.frete_servico || '')}${o.frete_prazo ? ` · ${esc(o.frete_prazo)}` : ''} · Frete ${BRL(o.frete_valor)}</span>
+            <span>${o.user_id ? 'Cliente com conta' : 'Compra sem conta'} · ${esc(o.pagamento || 'Pix')}</span>
+          </div>
+          <ul class="adm-order__items">${items}</ul>
+        </div>
+        <form class="adm-order__edit">
+          <div class="field"><label>Status</label>
+            <select name="status">${Object.entries(STATUS).map(([k, v]) => `<option value="${k}" ${k === o.status ? 'selected' : ''}>${v}</option>`).join('')}</select>
+          </div>
+          <div class="field"><label>Código de rastreio</label><input name="tracking" value="${esc(o.tracking_code || '')}" placeholder="Ex.: AB123456789BR" autocapitalize="characters"></div>
+          <button class="btn btn--sm" type="submit">Salvar</button>
+          <a class="btn btn--sm btn--whatsapp" data-notify href="${waTo(o.telefone, notifyText(o))}" target="_blank" rel="noopener">Avisar cliente</a>
+        </form>
+      </article>`;
+  }
+
+  function renderOrders() {
+    const open = orders.filter((o) => !['entregue', 'cancelado'].includes(o.status));
+    const groups = { abertos: open, recebido: orders.filter((o) => o.status === 'recebido'), enviado: orders.filter((o) => o.status === 'enviado'), todos: orders };
+    const labels = { abertos: 'Em aberto', recebido: 'Novos', enviado: 'Enviados', todos: 'Todos' };
+    $('#orderFilters').innerHTML = Object.keys(groups).map((k) => `<button type="button" data-filter="${k}" class="${k === filter ? 'is-active' : ''}">${labels[k]} <span>${groups[k].length}</span></button>`).join('');
+    const list = groups[filter];
+    $('#ordersList').innerHTML = list.length ? list.map(orderHTML).join('') : '<p class="adm-empty">Nenhum pedido aqui.</p>';
+    const novos = groups.recebido.length;
+    $('#ordersSummary').textContent = `${orders.length} pedido${orders.length === 1 ? '' : 's'} · ${open.length} em aberto`;
+    const badge = $('#newOrdersCount');
+    badge.hidden = !novos; badge.textContent = novos;
+  }
+
+  async function loadOrders() {
+    if (DEMO) { $('#ordersList').innerHTML = '<p class="adm-empty">Os pedidos aparecem aqui quando o banco de dados estiver conectado.</p>'; return; }
+    $('#ordersList').innerHTML = '<p class="adm-empty">Carregando pedidos…</p>';
+    try { orders = (await api('orders?select=*&order=created_at.desc&limit=300')) || []; renderOrders(); }
+    catch (e) { if (e.message !== 'sessão') $('#ordersList').innerHTML = `<p class="adm-empty is-err">${esc(e.message)}</p>`; }
+  }
+
+  $('#orderFilters').addEventListener('click', (e) => { const b = e.target.closest('[data-filter]'); if (b) { filter = b.dataset.filter; renderOrders(); } });
+  $('#reloadOrders').addEventListener('click', loadOrders);
+  $('#ordersList').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const card = e.target.closest('.adm-order');
+    const o = orders.find((x) => String(x.id) === card.dataset.id);
+    const f = e.target;
+    const status = f.status.value, tracking = f.tracking.value.trim().toUpperCase();
+    if (status === 'enviado' && !tracking && !confirm('Marcar como enviado sem código de rastreio?')) return;
+    const btn = f.querySelector('button[type=submit]');
+    btn.disabled = true; btn.textContent = 'Salvando…';
+    try {
+      await api('rpc/admin_update_order', { method: 'POST', body: { p_id: o.id, p_status: status, p_tracking: tracking } });
+      if (o.status !== status) o.status_history = [...(o.status_history || []), { status, at: new Date().toISOString() }];
+      o.status = status; o.tracking_code = tracking || null;
+      renderOrders();
+      const again = $(`.adm-order[data-id="${o.id}"]`);
+      if (again) { again.classList.add('is-saved'); again.scrollIntoView({ block: 'nearest' }); }
+    } catch (err) { alert(err.message); btn.disabled = false; btn.textContent = 'Salvar'; }
+  });
+
+  // Abas Estoque | Pedidos
+  $('.adm-tabs').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-view]');
+    if (!b) return;
+    document.querySelectorAll('.adm-tabs [data-view]').forEach((x) => x.setAttribute('aria-selected', x === b));
+    $('#stockView').hidden = b.dataset.view !== 'stock';
+    $('#ordersView').hidden = b.dataset.view !== 'orders';
+    if (b.dataset.view === 'orders') loadOrders();
+  });
 
   /* ---------- Início ---------- */
   $('#demoBanner').hidden = !DEMO;
