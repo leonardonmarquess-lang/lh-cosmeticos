@@ -1,47 +1,64 @@
 /* =========================================================
-   L&H Cosméticos — Design system (off-white, café & dourado)
-   Para mudar as cores do site, altere só os valores abaixo.
+   L&H Cosméticos — Identidade "Luxo Discreto"
+   Para ajustar cores e fontes do site, altere só este bloco.
+   Proporção: 80% marfim e nude · 15% texto · 5% champanhe e rosé.
+   Champanhe e rosé nunca como fundo inteiro.
    ========================================================= */
 :root {
-  /* Fundos */
-  --bg: #f7f5f2;          /* fundo principal (off-white) */
-  --bg-2: #efebe5;        /* faixas alternadas, rodapé */
-  --surface: #ffffff;     /* cards e caixas */
-  --surface-2: #f4f0ea;   /* botões secundários, campos */
-  --line: rgba(59, 46, 41, 0.12);
-  --line-strong: rgba(59, 46, 41, 0.24);
-  /* Textos */
-  --text: #2b2320;
-  --text-2: #5c514a;
-  --muted: #8c8178;
-  /* Destaques (dourado da logo) */
-  --gold: #a7804a;
-  --gold-light: #8a6638;
-  --gold-deep: #6f5130;
-  --gold-text: linear-gradient(100deg, #b99055 0%, #9a7340 55%, #7d5a30 100%);
-  /* Botões principais (marrom café) */
-  --gold-grad: linear-gradient(105deg, #4a3a33 0%, #3b2e29 100%);
-  --on-gold: #ffffff;
-  /* Faixa do topo */
-  --topbar-bg: #4a3826;
-  --topbar-text: #f1e7da;
-  /* Cabeçalho, sombras e avisos */
-  --header-bg: rgba(247, 245, 242, 0.94);
-  --shadow: rgba(59, 46, 41, 0.12);
-  --overlay: rgba(43, 35, 32, 0.45);
-  --error: #b5523b;
-  --white: #ffffff;
-  --sale: #b5523b;
-  --ok: #4f9a68;
-  --wa: #1fa855;
-  --sans: 'Inter', 'Helvetica Neue', Arial, sans-serif;
-  --serif: 'Cormorant Garamond', Georgia, serif;
-  --wide: 'Jost', 'Inter', sans-serif;
+  /* ---- Paleta da identidade ---- */
+  --marfim: #FFFFFF;      /* porcelana: fundo principal (as fotos dos produtos têm fundo branco e se fundem) */
+  --nude: #ECE8E4;        /* névoa média: blocos e detalhes, sem puxar para o bege */
+  --nude-suave: #F6F4F2;  /* névoa: faixas alternadas */
+  --cacau: #1C1819;       /* ônix: topo e rodapé (preto e rosa de perfumaria) */
+  --cacau-texto: #EFEAE6; /* texto claro sobre o ônix */
+  --hero-bg: #F8F6F4;     /* fundo do carrossel */
+  --dourado-claro: #D9B97E; /* títulos e ícones sobre o cacau */
+  --texto: #1C1819;       /* textos e títulos */
+  --champanhe: #B8975E;   /* só detalhes finos: linhas, ícones, selo */
+  --rose: #DB6B89;        /* rosa claro e vivo: botões principais (texto branco em negrito) */
+  --rose-escuro: #C9516F; /* rosa ao passar o mouse/tocar */
+  --rose-texto: #A65869;  /* rosa mais fechado quando o rosa é a cor da LETRA (preço promocional, selo), para ser legível */
+  --foto-fundo: #FFFFFF;  /* fundo das fotos dos produtos (branco, igual ao fundo das fotos) */
+  --champanhe-texto: #8A6B3A; /* champanhe mais escuro para texto pequeno (marca do produto), legível */
+  --whatsapp: #1fa855;    /* verde do WhatsApp (botões de WhatsApp) */
+  --whatsapp-escuro: #1a9a4d;
 
-  --container: 1320px;
-  --gutter: clamp(16px, 4vw, 40px);
+  /* ---- Fontes (Google Fonts) ---- */
+  --serif: 'Cormorant Garamond', Georgia, 'Times New Roman', serif; /* títulos e nomes de produto */
+  --sans: 'DM Sans', 'Helvetica Neue', Arial, sans-serif;           /* todo o resto */
+  --wide: var(--serif);
+
+  /* ---- Papéis usados pelo site (apontam para a paleta acima) ---- */
+  --bg: var(--marfim);
+  --bg-2: var(--nude-suave);
+  --surface: var(--marfim);
+  --surface-2: var(--nude-suave);
+  --line: rgba(28, 24, 25, 0.10);
+  --line-strong: rgba(28, 24, 25, 0.22);
+  --text: var(--texto);
+  --text-2: #463E3F;
+  --muted: #6B6163;
+  --gold: var(--champanhe);
+  --gold-light: var(--texto);
+  --gold-deep: var(--champanhe);
+  --gold-text: var(--texto);
+  --gold-grad: var(--rose);
+  --on-gold: var(--marfim);
+  --topbar-bg: var(--nude-suave);
+  --topbar-text: var(--texto);
+  --header-bg: rgba(250, 246, 241, 0.97);
+  --shadow: rgba(28, 24, 25, 0.06);
+  --overlay: rgba(28, 24, 25, 0.32);
+  --error: var(--rose-escuro);
+  --white: var(--nude);
+  --sale: var(--rose);
+  --ok: var(--champanhe);
+  --wa: var(--whatsapp);
+
+  --container: 1240px;
+  --gutter: clamp(20px, 4vw, 40px);
   --header-h: 84px;
-  --radius: 6px;
+  --radius: 4px;
   --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -867,4 +884,746 @@ body.has-sticky-buy .wa-float { bottom: 92px; }
 /* iPhone: campos com menos de 16px fazem a tela dar zoom ao tocar. No celular, todos ficam com 16px. */
 @media (max-width: 900px) {
   input:not([type=radio]):not([type=checkbox]), select, textarea { font-size: 16px !important; }
+}
+
+/* =========================================================
+   LUXO DISCRETO — camada de estilo da identidade
+   (vem por último para valer sobre o estilo anterior)
+   Sem degradê, sem sombra pesada, sem caixa alta, sem animação exagerada.
+   ========================================================= */
+
+/* ---------- Base e tipografia ---------- */
+body { font-size: 16px; line-height: 1.7; color: var(--text); }
+::selection { background: var(--nude); color: var(--texto); }
+:focus-visible { outline: 2px solid var(--texto); outline-offset: 3px; }
+h1, h2, h3, h4, .display { font-family: var(--serif); font-weight: 500; letter-spacing: 0; line-height: 1.15; color: var(--texto); }
+h1 { font-size: clamp(38px, 5vw, 60px); }
+h2 { font-size: clamp(30px, 3.2vw, 42px); }
+h3 { font-size: clamp(22px, 2vw, 27px); }
+.display { font-size: clamp(40px, 5.4vw, 68px); font-weight: 500; letter-spacing: 0; line-height: 1.08; }
+h1 em, h2 em, .display em { font-family: inherit; font-weight: inherit; background: none; -webkit-background-clip: border-box; background-clip: border-box; color: inherit; padding-right: 0; }
+.gold-text { background: none; -webkit-background-clip: border-box; background-clip: border-box; color: var(--texto); }
+.lead { font-size: 17px; color: var(--text-2); }
+.eyebrow { font-size: 14px; font-weight: 500; letter-spacing: 0.02em; text-transform: none; color: var(--muted); }
+.section { padding: clamp(64px, 8vw, 112px) 0; }
+.section-head { margin-bottom: clamp(28px, 3vw, 40px); }
+.see-all, .link-arrow { color: var(--texto); font-weight: 500; font-size: 15px; border-bottom: 1px solid var(--champanhe); padding-bottom: 3px; gap: 6px; }
+.see-all:hover, .link-arrow:hover { gap: 6px; border-color: var(--texto); }
+.see-all svg, .link-arrow svg { display: none; }
+
+/* ---------- Botões: rosé só no botão principal ---------- */
+.btn { min-height: 52px; padding: 0 30px; border-radius: 2px; font-family: var(--sans); font-size: 16px; font-weight: 700; letter-spacing: 0.01em; text-transform: none; background: var(--rose); color: #fff; box-shadow: none; transition: background-color 0.25s, color 0.25s, border-color 0.25s; }
+.btn::after { display: none; }
+.btn:hover { transform: none; box-shadow: none; background: var(--rose-escuro); }
+.btn svg { display: none; }
+.btn--outline, .btn--dark, .btn--light { background: transparent; color: var(--texto); border: 1px solid rgba(28, 24, 25, 0.35); box-shadow: none; }
+.btn--outline:hover, .btn--dark:hover, .btn--light:hover { background: transparent; border-color: var(--texto); box-shadow: none; }
+/* Botões de WhatsApp: verdes, como antes */
+.btn--whatsapp { background: var(--whatsapp); color: #fff; border: 0; font-size: 14px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; box-shadow: 0 8px 24px rgba(31, 168, 85, 0.22); }
+.btn--whatsapp:hover { background: var(--whatsapp-escuro); box-shadow: 0 8px 24px rgba(31, 168, 85, 0.28); }
+.btn.btn--whatsapp svg { display: block; }
+.btn--sm { min-height: 44px; padding: 0 18px; font-size: 15px; }
+.btn[disabled] { opacity: 1; background: transparent; color: var(--muted); border: 1px solid var(--line-strong); }
+/* Onde já existe um botão principal, os outros ficam discretos */
+.club .btn, .card__actions .btn { background: transparent; color: var(--texto); border: 1px solid rgba(28, 24, 25, 0.35); }
+.club .btn:hover, .card__actions .btn:hover { background: transparent; border-color: var(--texto); }
+/* "Quero ser avisada" / "Avise-me" nos cartões: rosé, ocupando a largura (sem o botão de sacola desativado ao lado) */
+.card.is-soon .card__actions .btn, .card.is-out .card__actions .btn { background: var(--rose); color: #fff; font-weight: 700; border: 0; white-space: nowrap; }
+.card.is-soon .card__actions .btn:hover, .card.is-out .card__actions .btn:hover { background: var(--rose-escuro); }
+.card.is-soon .card__add, .card.is-out .card__add { display: none; }
+/* "Ver produto" em rosé e botão da sacola em nude (com cor no fundo) */
+.card .card__actions .btn { background: var(--rose); color: #fff; font-weight: 700; border: 0; }
+.card .card__actions .btn:hover { background: var(--rose-escuro); }
+.card__add { background: var(--nude); color: var(--texto); border: 0; border-radius: 2px; }
+.card__add:hover { background: var(--rose); color: #fff; }
+/* Selos "Novo", "Mais vendido" e "Em breve": fundo preto com letras douradas ("Esgotado" e promoção continuam como estão) */
+.badge:not(.badge--out):not(.badge--sale) { background: var(--texto); color: var(--champanhe); border-color: var(--texto); }
+
+/* ---------- Topo, cabeçalho e menus ---------- */
+.topbar { background: var(--nude-suave); color: var(--texto); font-size: 14px; font-weight: 500; letter-spacing: 0; text-transform: none; }
+.topbar svg, .topbar .wa-ico { color: var(--champanhe); }
+.topbar a:hover { color: var(--texto); text-decoration: underline; text-underline-offset: 3px; }
+.header { backdrop-filter: none; -webkit-backdrop-filter: none; }
+.logo__name { font-family: var(--serif); font-weight: 500; font-size: 27px; letter-spacing: 0.06em; background: none; -webkit-background-clip: border-box; background-clip: border-box; color: var(--texto); }
+.logo__sub { font-family: var(--sans); font-size: 12px; font-weight: 400; letter-spacing: 0.18em; text-transform: none; color: var(--muted); margin-top: 3px; }
+.icon-btn:hover { background: var(--nude-suave); color: var(--texto); }
+.cart-count { background: var(--texto); color: var(--marfim); font-weight: 500; animation: none; }
+.catnav a { font-size: 15px; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--text-2); }
+.catnav a::after { height: 1px; bottom: 9px; background: var(--champanhe); }
+/* Menu de categorias: maiúsculas em negrito, na mesma letra clássica do "VICTORIA'S SECRET" do carrossel */
+.catnav a { font-family: 'Cinzel', var(--serif); font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; font-size: 14px; color: var(--texto); }
+/* Menu de categorias e faixas de produtos: rolam só para o lado (antes "soltavam" para cima e para baixo) */
+.catnav .container, .rail { overflow-y: hidden; overscroll-behavior-x: contain; }
+.catnav .container { height: 52px; }
+.catnav a { padding: 12px 0; line-height: 1.4; }
+.catnav a:hover, .catnav a.is-active, .catnav a.is-sale { color: var(--texto); }
+.mobile-menu, .search-panel, .drawer { background: var(--marfim); }
+.mobile-menu nav a { font-size: 17px; font-weight: 500; }
+.mobile-menu__foot, .search-panel__hints { font-size: 15px; }
+
+/* ---------- Faixas e seções ---------- */
+.showcase__media { background: var(--nude); }
+/* Foto de entrada mais baixa no computador: os produtos aparecem com menos rolagem.
+   O corte tira só a parte de cima (brilho) e de baixo (pedestal), sem cortar os produtos. */
+@media (min-width: 901px) {
+  .showcase__media img { height: auto; aspect-ratio: 12 / 5; max-height: 640px; object-fit: cover; object-position: 50% 62%; }
+}
+.showcase__media img, .showcase__text > *, .showcase__ctas { animation: none; }
+.showcase__text .eyebrow::before { background: var(--champanhe); }
+.showcase__text .display { font-size: clamp(36px, 4.4vw, 58px); }
+.perks { background: var(--nude-suave); }
+.perk svg { color: var(--champanhe); }
+.perk strong { font-size: 16px; font-weight: 500; letter-spacing: 0; text-transform: none; }
+.perk span { font-size: 15px; color: var(--text-2); }
+.promo, .club, .story-hero, .order-ready { background: var(--marfim); box-shadow: none; }
+.club { background: var(--nude-suave); border-color: var(--line); }
+.club small { font-size: 14px; }
+.story-hero { background: var(--nude-suave); }
+.story-hero__logo { filter: none; animation: none; }
+.cat-about { background: var(--nude-suave); }
+.cat-about__cols h3 { color: var(--texto); font-size: 22px; }
+.cat-about__faq summary { font-size: 16px; font-weight: 500; }
+.footer { background: var(--nude-suave); font-size: 15px; }
+.footer h4 { font-family: var(--serif); font-size: 21px; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--texto); }
+.footer__bottom { font-size: 14px; }
+.payments span { font-size: 13px; font-weight: 500; letter-spacing: 0; text-transform: none; }
+
+/* ---------- Cartões de produto ---------- */
+.card { background: var(--marfim); border-color: var(--line); transition: border-color 0.3s; }
+.card:hover { transform: none; box-shadow: none; border-color: var(--line-strong); }
+/* Fotos dos produtos: fundo branco, igual ao da foto, para o produto aparecer na cor original */
+.card__media, .feature__media, .gallery__main, .gallery__thumbs button, .line-item img, .promo img, .sticky-buy img { background: var(--foto-fundo); }
+.card__media img, .feature__media img, .gallery__slide img, .gallery__thumbs img, .line-item img, .promo img { mix-blend-mode: normal; }
+.card__media img { padding: 4%; transition: opacity 0.4s; }
+.card:hover .card__media img { transform: none; }
+.card__body { padding: 18px 18px 20px; }
+/* Marca e nome do produto: tipografia escolhida pela cliente
+   (marca pequena em caixa alta dourada + nome em negrito), nome sempre inteiro
+   (Love Spell e Love Spell Shimmer são produtos diferentes) */
+.card__brand, .pdp__brand { font-family: var(--sans); font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--champanhe-texto); }
+.card__name { font-family: var(--sans); font-style: normal; font-weight: 700; font-size: 17px; letter-spacing: -0.01em; line-height: 1.3; display: block; -webkit-line-clamp: unset; overflow: visible; min-height: 0; color: var(--texto); }
+.card__name:hover { color: var(--texto); text-decoration: underline; text-decoration-color: var(--champanhe); text-underline-offset: 4px; }
+.price { font-size: 18px; font-weight: 500; }
+.price s { font-size: 14px; }
+.price .now--sale { color: var(--rose-texto); }
+.btn--outline, .btn--dark, .btn--light, .club .btn, .btn[disabled] { font-weight: 500; }
+.installment { font-size: 14px; color: var(--muted); }
+.card.is-soon .installment { color: var(--text-2); font-weight: 500; }
+.badge, .badge--soon, .badge--out { background: var(--marfim); color: var(--texto); border: 1px solid var(--line-strong); font-size: 13px; font-weight: 500; letter-spacing: 0; text-transform: none; padding: 3px 10px; border-radius: 2px; }
+.badge--sale { background: var(--marfim); color: var(--rose-texto); border: 1px solid var(--rose-texto); }
+.badge--out { color: var(--muted); }
+.rail-btn { background: var(--marfim); color: var(--texto); box-shadow: none; }
+.rail-btn:hover { background: var(--nude-suave); color: var(--texto); }
+.feature { background: var(--marfim); }
+.feature__body h3 { font-family: var(--sans); font-style: normal; font-weight: 700; letter-spacing: -0.02em; line-height: 1.2; font-size: clamp(24px, 2.4vw, 32px); }
+.feature__body .price { font-size: 24px; }
+.feature__vol { font-size: 15px; }
+.promo h3 { font-style: italic; }
+.promo p { font-size: 16px; }
+
+/* ---------- Página de produto ---------- */
+.pdp__info h1 { font-family: var(--sans); font-style: normal; font-weight: 700; letter-spacing: -0.02em; font-size: clamp(28px, 2.8vw, 38px); line-height: 1.15; }
+.pdp__vol { font-size: 15px; }
+.pdp__short { font-size: 17px; }
+.pdp__price { background: var(--marfim); }
+.pdp__price .price { font-size: 30px; font-weight: 500; }
+.pdp__price .off { background: transparent; color: var(--rose-texto); border: 1px solid var(--rose-texto); font-weight: 500; }
+.pdp__installments { font-size: 15px; }
+.stock { font-size: 15px; font-weight: 500; }
+.stock::before, .stock.is-low::before, .stock.is-soon::before { box-shadow: none; }
+.stock::before { background: var(--champanhe); }
+.stock.is-low::before { background: var(--rose); }
+.stock.is-out::before { background: var(--muted); }
+.stock.is-soon { color: var(--text-2); }
+.pdp__perks { font-size: 15px; }
+.pdp__perks svg { color: var(--champanhe); }
+.pdp__perks a { color: var(--texto); text-decoration-color: var(--champanhe); }
+.accordion summary { font-size: 16px; font-weight: 500; letter-spacing: 0; text-transform: none; }
+.accordion__content { font-size: 16px; animation: none; }
+.pyramid__row span, .notes-band__item span { font-size: 14px; font-weight: 500; letter-spacing: 0.02em; text-transform: none; color: var(--muted); }
+.notes-band__item h3 { font-style: italic; }
+.notes-band__item p { font-size: 15px; }
+.specs { font-size: 15px; }
+.lightbox__nav { background: var(--marfim); color: var(--texto); border: 1px solid var(--line-strong); }
+.lightbox .icon-btn, .lightbox .icon-btn:hover { color: var(--texto); }
+.lightbox__count { color: var(--muted); }
+
+/* ---------- Loja, sacola, checkout e páginas de conteúdo ---------- */
+.filter-group h4 { font-family: var(--serif); font-size: 20px; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--texto); }
+.filter-toggle { font-size: 15px; font-weight: 500; text-transform: none; color: var(--texto); }
+.filters__clear { color: var(--texto); font-weight: 500; }
+.toolbar { font-size: 15px; }
+.select select { font-size: 15px; font-weight: 500; }
+.check, .chip { font-size: 15px; }
+.drawer__head h3 { font-size: 26px; }
+.drawer__ship { font-size: 14px; }
+.drawer__ship b { color: var(--texto); }
+.progress span { background: var(--champanhe); }
+.drawer__total strong { font-weight: 500; }
+.drawer-empty h4 { font-weight: 500; font-size: 24px; }
+.line-item { animation: none; }
+.line-item__name { font-family: var(--sans); font-style: normal; font-weight: 700; font-size: 16px; line-height: 1.35; }
+.line-item__meta, .line-item__remove { font-size: 14px; }
+.qty span, .qty input { font-size: 16px; font-weight: 500; }
+/* Aviso: largura certa (antes ficava preso à metade da tela e saía uma palavra por linha) */
+.toast { box-shadow: 0 8px 24px var(--shadow); font-size: 15px; background: var(--marfim); width: max-content; max-width: min(520px, calc(100% - 32px)); line-height: 1.45; }
+@media (max-width: 600px) {
+  .toast { left: 16px; right: 16px; width: auto; max-width: none; transform: translateY(calc(100% + 140px)); }
+  .toast.is-visible { transform: none; }
+}
+.toast a { color: var(--texto); }
+.field label { font-size: 15px; font-weight: 500; }
+.step__num { background: transparent; color: var(--texto); border: 1px solid var(--champanhe); font-weight: 500; }
+.pay-option .tag { font-size: 13px; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--text-2); }
+.summary__row { font-size: 15px; }
+.shipcalc__label { font-size: 15px; font-weight: 500; }
+.shipcalc__label svg { color: var(--champanhe); }
+.shipcalc__opt strong { font-size: 16px; font-weight: 500; }
+.shipcalc__opt small, .shipcalc__place, .shipcalc__help, .shipcalc__err { font-size: 14px; }
+.drawer__line { font-size: 15px; }
+.table th { font-size: 14px; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--texto); background: var(--nude-suave); }
+.contact__item span { font-size: 14px; font-weight: 500; letter-spacing: 0.02em; text-transform: none; color: var(--muted); }
+.info-card p { font-size: 15px; }
+.value span { color: var(--champanhe); }
+.order-ready__icon { background: var(--nude); color: var(--texto); }
+.order-ready__back { color: var(--texto); }
+.breadcrumb { font-size: 14px; }
+
+/* Campos de formulário: borda visível (contraste mínimo 3:1) e foco em texto escuro */
+.field input, .field textarea, .field select, .shipcalc__row input, .club input, .searchbox { border-color: rgba(28, 24, 25, 0.5); }
+.field input:focus, .field textarea:focus, .field select:focus, .shipcalc__row input:focus, .club input:focus, .searchbox:focus-within { border-color: var(--texto); }
+
+#resultCount, .filter-toggle { white-space: nowrap; }
+/* Checkout: endereço (largo) e número (estreito) lado a lado, também no celular */
+.form__row.form__row--address { grid-template-columns: minmax(0, 1fr) 96px; gap: 12px; }
+.field__optional { font-weight: 400; color: var(--muted); }
+
+/* Ajustes finos de tamanho e peso */
+.line-item__top > .line-item__name { font-weight: 700; font-size: 16px !important; }
+.shipcalc__row .btn { font-size: 15px; padding: 0 20px; }
+.pdp__buy .btn--whatsapp, .order-ready__send { font-size: 16px; }
+.card__actions .btn { font-size: 15px; justify-content: center; }
+.pay-option strong { font-weight: 500; }
+.pay-option small { font-size: 15px; }
+
+/* ---------- Movimento: sem animação de entrada ---------- */
+.reveal, .reveal-img, .fade-seq { opacity: 1 !important; animation: none !important; }
+.reveal:not(.card):not(.feature), .reveal-img, .fade-seq { transform: none !important; transition: none !important; }
+.card.reveal, .feature.reveal { transform: none; }
+[data-parallax] { transform: none !important; }
+
+/* ---------- WhatsApp ---------- */
+/* Computador: botão redondo verde, sem pulsar */
+.wa-float { background: var(--whatsapp); color: #fff; box-shadow: 0 8px 22px rgba(31, 168, 85, 0.3); animation: none; }
+.wa-float::before { display: none; }
+.wa-float:hover { transform: none; background: var(--whatsapp-escuro); }
+.wa-float__tip { background: var(--texto); color: var(--marfim); font-size: 14px; font-weight: 500; }
+/* Celular: botão verde arredondado e flutuante, sempre visível.
+   (Uma barra grudada no rodapé fazia o Safari do iPhone pintar de verde
+   a área dos botões dele, e a barra ficava muito grossa.) */
+@media (max-width: 900px) {
+  .wa-float { --wa-bottom: calc(16px + env(safe-area-inset-bottom)); left: auto; right: 16px; bottom: var(--wa-bottom); width: auto; height: 50px; padding: 0 20px 0 16px; border-radius: 999px; display: flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 6px 18px rgba(31, 168, 85, 0.32); }
+  .wa-float svg { width: 22px; height: 22px; }
+  .wa-float__tip { display: inline !important; position: static; opacity: 1; transform: none; background: none; color: #fff; padding: 0; font-size: 16px; font-weight: 700; letter-spacing: 0.01em; }
+  body.has-sticky-buy .wa-float { bottom: calc(var(--wa-bottom) + 76px); }
+  .toast { bottom: calc(var(--wa-bottom, 16px) + 66px); }
+  .showcase__ctas .btn--whatsapp { display: none; }
+}
+/* Paleta neutra: topo e rodapé em cacau com dourado, fundos em areia; o rosa fica só nos botões e destaques */
+.topbar { background: var(--cacau); color: var(--cacau-texto); border-bottom: 0; }
+.topbar a, .topbar span { color: var(--cacau-texto); }
+.topbar svg, .topbar .wa-ico { color: var(--dourado-claro); }
+.topbar a:hover { color: #fff; }
+.header { background: rgba(255, 255, 255, 0.97); border-bottom-color: rgba(28, 24, 25, 0.08); }
+.catnav { background: transparent; }
+.search-panel, .mobile-menu { background: #FFFFFF; }
+.searchbox, .header .searchbox { background: var(--nude-suave); }
+.footer { background: var(--cacau); color: var(--cacau-texto); border-top: 0; }
+.footer a, .footer p, .footer__bottom, .footer span { color: var(--cacau-texto); }
+.footer a:hover { color: #fff; }
+.footer h4 { color: var(--dourado-claro); }
+.footer .logo__name { color: #F7F1EA; }
+.footer .logo__sub { color: var(--cacau-texto); }
+.footer .socials a { border-color: rgba(237, 227, 215, 0.35); color: var(--cacau-texto); }
+.footer .socials a:hover { border-color: var(--dourado-claro); color: var(--dourado-claro); }
+.footer__bottom { border-top-color: rgba(237, 227, 215, 0.18); }
+.footer .payments .pay-badge { box-shadow: 0 0 0 1px rgba(237, 227, 215, 0.3); }
+/* Selo do Pix no rodapé */
+.payments { align-items: center; gap: 10px; }
+.payments .payments__label { border: 0; padding: 0; margin-right: 4px; font-size: 14px; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--dourado-claro); }
+.payments .pay-badge { display: inline-flex; line-height: 0; border: 0; padding: 0; border-radius: 5px; box-shadow: 0 2px 6px rgba(28, 24, 25, 0.12); }
+.pay-badge svg { display: block; }
+
+/* Celular: só o ícone do WhatsApp, num botão redondo (o texto fica só para leitores de tela) */
+@media (max-width: 900px) {
+  .wa-float { width: 56px; height: 56px; padding: 0; border-radius: 50%; gap: 0; }
+  .wa-float svg { width: 28px; height: 28px; }
+  .wa-float__tip { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
+/* iPhone (Safari): a barra de endereço flutua sobre o rodapé da página; o botão sobe para ficar acima dela */
+@supports (-webkit-touch-callout: none) {
+  @media (max-width: 900px) {
+    .wa-float { --wa-bottom: calc(76px + env(safe-area-inset-bottom)); }
+    .toast { bottom: calc(142px + env(safe-area-inset-bottom)); }
+  }
+}
+
+/* ---------- Celular: texto com no mínimo 16px ---------- */
+@media (max-width: 600px) {
+  body { font-size: 16px; }
+  .lead, .pdp__short, .accordion__content, .promo p, .feature__body p, .cat-about__cols p, .info-card p, .notes-band__item p,
+  .perk strong, .perk span, .installment, .pdp__vol, .feature__vol, .pdp__installments, .pdp__perks,
+  .stock, .toolbar, .select select, .check, .chip, .breadcrumb, .line-item__meta, .line-item__remove, .drawer__ship, .drawer__line,
+  .drawer__note, .summary__row, .shipcalc__label, .shipcalc__opt small, .shipcalc__place, .shipcalc__help, .shipcalc__err,
+  .field label, .footer, .footer__bottom, .club small, .toast, .catnav a, .mobile-menu__foot, .search-panel__hints,
+  .see-all, .link-arrow, .eyebrow, .specs, .table, .contact__item span, .price s, .pay-option small, .shipcalc__row .btn { font-size: 16px; }
+  .btn, .btn--sm, .card__actions .btn { font-size: 16px; }
+  .topbar, .topbar a, .topbar span, .payments span, .check em, .filters__clear, .filter-toggle, .pyramid__row span,
+  .notes-band__item span, .sticky-buy__info strong, .pay-option .tag, .form-card p, .value p, .timeline p, .story p,
+  .table th, .table td, .reveal > p { font-size: 16px; }
+  .step__num { font-size: 14px; width: 30px; height: 30px; }
+  .card__name { font-size: 16px; }
+  .card__brand, .pdp__brand { font-size: 12px; }
+  .btn.btn--whatsapp { font-size: 15px; }
+  .price { font-size: 18px; }
+  .perks .container { gap: 0; }
+  .perk { padding: 18px 10px; }
+  /* Celular: botão do cartão ocupando a largura toda ("Comprar" ou "Quero ser avisada") */
+  .card__actions { display: flex; padding-top: 12px; }
+  .card__actions .btn, .card__actions .btn--sm { flex: 1; min-width: 0; min-height: 44px; padding: 0 4px; font-size: 14px !important; font-weight: 700; letter-spacing: 0; white-space: nowrap; border-radius: 10px; justify-content: center; }
+  .card.is-soon .card__actions .btn, .card.is-out .card__actions .btn { font-size: 12.5px !important; }
+  .card__body { padding: 14px 12px 16px; }
+  .section-head h2 { font-size: 30px; }
+  .showcase__ctas { grid-template-columns: 1fr; }
+  /* Campo de e-mail do Clube: no celular ficava achatado */
+  .club input { flex: none; height: 52px; }
+}
+
+/* ---------- Cartões arredondados com destaque ao passar o mouse / tocar ---------- */
+.card, .feature { border-radius: 18px; overflow: hidden; border: 1px solid var(--line); background: var(--marfim);
+  transition: transform 0.3s var(--ease-out), border-color 0.3s, box-shadow 0.3s; }
+/* Foto em um quadro arredondado, com respiro em volta */
+.card__media { margin: 10px 10px 0; border-radius: 12px; overflow: hidden; }
+.feature__media { border-radius: 12px; overflow: hidden; }
+.card__name { transition: color 0.3s; }
+/* Botões e selos com cantos arredondados */
+.card__actions .btn, .card__add, .feature .btn { border-radius: 10px; }
+.badge { border-radius: 6px; }
+/* Destaque: cresce um pouquinho, borda rosa, sombra leve e o nome fica rosa */
+@media (hover: hover) {
+  .card:hover, .card.reveal.is-in:hover, .feature:hover, .feature.reveal.is-in:hover { transform: translateY(-4px) scale(1.015); border-color: var(--rose); box-shadow: 0 14px 30px rgba(219, 107, 137, 0.16); }
+  .card:hover .card__name, .feature:hover .feature__body h3 { color: var(--rose-texto); }
+}
+/* No celular: o mesmo destaque enquanto o dedo está no cartão */
+.card:active, .card:focus-within, .card.reveal.is-in:active, .card.reveal.is-in:focus-within { transform: scale(1.015); border-color: var(--rose); box-shadow: 0 10px 24px rgba(219, 107, 137, 0.16); }
+.card:active .card__name, .card:focus-within .card__name { color: var(--rose-texto); }
+.card__name:hover { text-decoration: none; }
+/* Inclinação 3D (controlada pelo js/app.js): a foto e o nome "saltam" para a frente */
+.card { transform-style: preserve-3d; will-change: transform; transition: transform 0.35s cubic-bezier(.2,.7,.2,1), border-color 0.3s, box-shadow 0.3s; }
+.card .card__media img { transition: transform 0.45s cubic-bezier(.2,.7,.2,1); }
+.card.is-tilting { border-color: var(--rose); box-shadow: 0 18px 36px rgba(28, 24, 25, 0.12); }
+.card.is-tilting .card__media img { transform: scale(1.06) translateY(-3px); }
+.card.is-tilting .card__name { color: var(--rose-texto); }
+/* A inclinação substitui o "crescer" antigo do cartão */
+@media (hover: hover) { .card:hover, .card.reveal.is-in:hover { transform: none; } }
+.card:active, .card:focus-within, .card.reveal.is-in:active, .card.reveal.is-in:focus-within { transform: none; }
+/* A faixa de produtos precisa de espaço para o cartão crescer sem ser cortado */
+.rail { padding-top: 8px; padding-bottom: 16px; }
+
+/* ---------- Entrada: carrossel com 2 banners (rola para o lado) ----------
+   Foto dos produtos à esquerda (recorte das artes) e texto no próprio site à direita,
+   nas cores da L&H. Artes usadas:
+   - img/banner-body-splash.webp (2000x667): faixa colorida de y=150 a 585; produtos de x=0 a ~960
+   - img/banners-entrada.webp (2000x710): banner de skincare de y=375 a 710; produtos de x=0 a ~980
+   O recorte é feito com background-size pela altura e background-position:
+   posição-y = início da faixa / (altura da imagem - altura da faixa). */
+.hero-carousel { position: relative; background: var(--hero-bg, #F4EEE7); }
+.hero-track { display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scroll-behavior: smooth;
+  overscroll-behavior-x: contain; scrollbar-width: none; }
+.hero-track::-webkit-scrollbar { display: none; }
+/* Perspectiva para o giro 3D dos banners (o giro é calculado no js/home.js conforme o arraste) */
+.hero-track { perspective: 1400px; perspective-origin: 50% 50%; }
+.hero-slide { backface-visibility: hidden; will-change: transform; overflow: hidden; }
+.hero-slide__art { transition: transform 0.45s cubic-bezier(.2,.7,.2,1); will-change: transform; }
+.hero-slide { flex: 0 0 100%; scroll-snap-align: start; scroll-snap-stop: always; display: grid; grid-template-columns: 48% 52%;
+  align-items: center; color: inherit; text-decoration: none; aspect-ratio: 2000 / 435; max-height: 600px; background: var(--hero-bg, #F4EEE7); }
+.hero-slide__art { height: 100%; width: 100%; background-repeat: no-repeat;
+  -webkit-mask-image: linear-gradient(to right, #000 82%, transparent); mask-image: linear-gradient(to right, #000 82%, transparent); }
+.hero-slide--splash .hero-slide__art { background-image: url('../img/banner-body-splash.webp'); background-size: auto 153.3%; background-position: 0 64.7%; }
+.hero-slide--skin .hero-slide__art { background-image: url('../img/banners-entrada.webp'); background-size: auto 211.9%; background-position: 11.9% 100%; }
+.hero-slide__text { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; padding: 12px 6% 34px 2%; }
+.hero-slide__brand { font-family: var(--serif); font-weight: 500; font-size: clamp(22px, 2.4vw, 40px); letter-spacing: 0.08em; text-transform: uppercase; color: var(--texto); line-height: 1; }
+.hero-slide__title { font-family: var(--serif); font-style: italic; font-weight: 600; font-size: clamp(34px, 4.4vw, 72px); line-height: 1.02; color: var(--rose); }
+.hero-slide__sub { font-size: clamp(13px, 1.1vw, 17px); font-weight: 500; letter-spacing: 0.16em; text-transform: uppercase; color: var(--texto); max-width: 44ch; }
+.hero-slide__line { width: min(70%, 420px); height: 1px; background: var(--rose); position: relative; margin: 6px 0; }
+.hero-slide__line::after { content: ''; position: absolute; left: 50%; top: 50%; width: 9px; height: 9px; background: var(--rose); transform: translate(-50%, -50%) rotate(45deg); box-shadow: 0 0 0 6px var(--hero-bg, #F4EEE7); }
+.hero-slide__btn { margin-top: 6px; display: inline-flex; align-items: center; gap: 12px; background: var(--rose); color: #fff; font-weight: 700;
+  font-size: clamp(15px, 1.3vw, 20px); letter-spacing: 0.05em; text-transform: uppercase; padding: 0.85em 2.2em; border-radius: 999px;
+  box-shadow: 0 8px 20px rgba(219, 107, 137, 0.28); transition: background-color 0.25s, transform 0.25s; }
+.hero-slide:hover .hero-slide__btn { background: var(--rose-escuro); transform: translateY(-1px); }
+.hero-slide:focus-visible { outline: 2px solid var(--texto); outline-offset: -4px; }
+/* Setas (computador) e bolinhas */
+.hero-nav { position: absolute; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; border-radius: 50%; border: 0;
+  background: rgba(255, 255, 255, 0.85); color: var(--texto); font-size: 26px; line-height: 1; cursor: pointer; display: grid; place-items: center;
+  box-shadow: 0 4px 14px rgba(28, 24, 25, 0.1); transition: background-color 0.25s; }
+.hero-nav:hover { background: #fff; }
+.hero-nav--prev { left: 16px; }
+.hero-nav--next { right: 16px; }
+.hero-dots { position: absolute; left: 48%; right: 0; bottom: 12px; display: flex; justify-content: center; gap: 8px; }
+.hero-dots button { width: 9px; height: 9px; padding: 0; border: 0; border-radius: 999px; background: rgba(28, 24, 25, 0.22); cursor: pointer; transition: width 0.3s, background-color 0.3s; }
+.hero-dots button[aria-current="true"] { width: 26px; background: var(--rose); }
+
+/* Celular: foto dos produtos em cima e texto embaixo; arrasta para o lado para trocar */
+@media (max-width: 700px) {
+  .hero-slide { grid-template-columns: 1fr; aspect-ratio: auto; max-height: none; align-content: start; }
+  .hero-slide__art { aspect-ratio: 2.3; height: auto; }
+  .hero-slide--skin .hero-slide__art { background-position: 9% 100%; }
+  .hero-slide__text { padding: 12px 20px 40px; gap: 8px; }
+  .hero-slide__brand { font-size: 20px; }
+  .hero-slide__title { font-size: 34px; }
+  .hero-slide__sub { font-size: 13px; letter-spacing: 0.06em; }
+  .hero-slide__btn { font-size: 16px; }
+  .hero-nav { display: none; }
+  .hero-dots { left: 0; }
+  .hero-slide--splash .hero-slide__art { aspect-ratio: 2.2; }
+  .hero-slide__art { -webkit-mask-image: linear-gradient(to right, #000 88%, transparent); mask-image: linear-gradient(to right, #000 88%, transparent); }
+  .hero-slide__sub { max-width: 36ch; }
+}
+
+/* Faixa de vantagens: um bloco próprio, arredondado, separado do carrossel,
+   com as 4 vantagens preenchendo o bloco inteiro */
+.perks { background: transparent; border-bottom: 0; padding: clamp(18px, 2.5vw, 32px) 0 0; }
+.perks .container { width: calc(100% - 2 * var(--gutter)); max-width: calc(var(--container) - 2 * var(--gutter)); padding: 0;
+  grid-template-columns: repeat(4, 1fr); background: var(--nude-suave); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+.perks .perk { padding: 11px 16px; gap: 10px; border-top: 0; line-height: 1.35; }
+.perks .perk + .perk { border-left: 1px solid var(--line); padding-left: 16px; }
+.perks .perk svg { width: 20px; height: 20px; }
+.perks .perk strong { font-size: 14px; }
+.perks .perk span { font-size: 13px; }
+@media (max-width: 1100px) {
+  /* Telas médias: continua com 4 lado a lado, ícone em cima e texto centralizado */
+  .perks .container { grid-template-columns: repeat(4, 1fr); }
+  .perks .perk { flex-direction: column; text-align: center; gap: 3px; padding: 9px 8px; }
+  .perks .perk:nth-child(3) { border-left: 1px solid var(--line); padding-left: 8px; }
+  .perks .perk:nth-child(n+3) { border-top: 0; }
+  .perks .perk svg { width: 18px; height: 18px; }
+  .hero-slide { padding: 0 34px; gap: 20px; }
+  .hero-nav { width: 34px; height: 34px; font-size: 20px; }
+  .hero-nav--prev { left: 6px; }
+  .hero-nav--next { right: 6px; }
+}
+@media (max-width: 700px) {
+  /* Celular: 2 x 2, com as linhas fechando o bloco */
+  .perks .container { grid-template-columns: repeat(2, 1fr); }
+  .perks .perk:nth-child(3) { border-left: 0; }
+  .perks .perk:nth-child(n+3) { border-top: 1px solid var(--line); }
+  .perks .perk { padding: 9px 6px; }
+  .perks .perk strong { font-size: 13px; }
+  .perks .perk span { font-size: 12px; }
+  .perks { padding-top: 14px; }
+}
+
+/* Carrossel, versão 2: tipografia da arte original (letra clássica + cursiva),
+   cores da foto mais suaves, e no computador foto e texto juntos e centralizados. */
+.hero-slide__brand { font-family: 'Cinzel', var(--serif); font-weight: 500; letter-spacing: 0.06em; }
+.hero-slide__title { font-family: 'Great Vibes', var(--serif); font-style: normal; font-weight: 400; line-height: 1.05; letter-spacing: 0; }
+.hero-slide__sub { font-family: var(--sans); font-weight: 500; }
+.hero-slide__art { filter: saturate(0.8) brightness(1.03); }
+@media (min-width: 701px) {
+  .hero-slide { display: flex; justify-content: center; align-items: center; gap: clamp(16px, 3vw, 56px);
+    aspect-ratio: auto; max-height: none; height: clamp(260px, 22vw, 400px); padding: 0 clamp(56px, 6vw, 90px); }
+  /* A foto nunca fica maior que o tamanho original da arte: sem borrão */
+  .hero-slide__art { flex: 0 0 auto; height: 100%; width: auto; aspect-ratio: 960 / 435;
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 7%, #000 85%, transparent); mask-image: linear-gradient(to right, transparent, #000 7%, #000 85%, transparent); }
+  .hero-slide--skin .hero-slide__art { height: min(100%, 340px); aspect-ratio: 737 / 335; align-self: flex-end;
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 7%, #000 85%, transparent), linear-gradient(to bottom, transparent, #000 14%);
+    -webkit-mask-composite: source-in; mask-image: linear-gradient(to right, transparent, #000 7%, #000 85%, transparent), linear-gradient(to bottom, transparent, #000 14%); mask-composite: intersect; }
+  .hero-slide__text { flex: 0 1 600px; padding: 0 0 26px; gap: 6px; }
+  .hero-slide__brand { font-size: clamp(18px, 1.9vw, 34px); }
+  .hero-slide__title { font-size: clamp(40px, 3.6vw, 66px); }
+  .hero-slide__sub { font-size: clamp(12px, 0.95vw, 16px); letter-spacing: 0.16em; }
+  .hero-slide__btn { font-size: clamp(14px, 1.1vw, 18px); }
+  /* Skincare enquadrado como o Body Splash: grupo inteiro (flores, pedestal, potes e caixa), sem ampliar */
+  /* Enquadra de x≈60 a 1000 da arte: menos flor na esquerda e o sérum da direita inteiro, fora do degradê */
+  .hero-slide--skin .hero-slide__art { height: min(88%, 335px); aspect-ratio: 940 / 335; align-self: center;
+    background-size: auto 211.9%; background-position: 5.7% 100%;
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 5%, #000 93%, transparent); -webkit-mask-composite: source-over;
+    mask-image: linear-gradient(to right, transparent, #000 5%, #000 93%, transparent); mask-composite: add; }
+  /* A foto se ajusta à largura e sempre sobram ~380px para o texto (sem espremer em telas médias) */
+  .hero-slide--splash .hero-slide__art { height: auto; width: min(calc(100% - 380px), 2.2 * clamp(260px, 22vw, 400px)); }
+  .hero-slide--skin .hero-slide__art { height: auto; width: min(calc(100% - 380px), 2.47 * clamp(260px, 22vw, 400px), 940px); }
+  .hero-slide__text { flex: 1 1 360px; max-width: 600px; }
+  .hero-dots { left: 50%; right: auto; transform: translateX(-50%); bottom: 10px; padding: 5px 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.85); }
+}
+@media (max-width: 700px) {
+  /* Foto do celular com bordas esfumadas (laterais e embaixo), sem "retângulo" rosado sobre a areia */
+  .hero-slide .hero-slide__art, .hero-slide--skin .hero-slide__art {
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent), linear-gradient(to bottom, transparent, #000 8%, #000 82%, transparent);
+    -webkit-mask-composite: source-in;
+    mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent), linear-gradient(to bottom, transparent, #000 8%, #000 82%, transparent);
+    mask-composite: intersect; }
+  .hero-slide__title { font-size: 33px !important; }
+  .catnav a { font-size: 14px; }
+  /* Skincare no celular: enquadra dos potes até o sérum (x≈110 a 950 da arte), com menos flor e o sérum inteiro */
+  .hero-slide--skin .hero-slide__art { aspect-ratio: 2.5; background-position: 9.5% 100%; }
+  .hero-slide__brand { font-size: 18px; }
+  .hero-slide__title { font-size: 38px; }
+}
+
+/* ---------- Mais peso, menos traço fino ---------- */
+.price, .feature__body .price, .pdp__price .price, .drawer__total strong, .summary__row--total strong, .line-item__price { font-weight: 700; letter-spacing: -0.01em; }
+.price s { font-weight: 500; }
+.installment { color: var(--text-2); font-weight: 500; }
+.installment b { color: var(--rose-texto); font-weight: 700; }
+/* Cartões sem contorno fino: sombra suave no lugar da linha */
+.card, .feature { border-color: transparent; box-shadow: 0 2px 14px rgba(28, 24, 25, 0.07); }
+.perks .container { border-color: transparent; box-shadow: 0 2px 14px rgba(28, 24, 25, 0.06); }
+/* Botões de contorno e títulos com traço mais firme */
+.btn--outline, .card__actions .btn--outline { border-width: 1.5px; border-color: rgba(28, 24, 25, 0.55); font-weight: 600; }
+h2, .section-head h2 { font-weight: 600; }
+.icon-btn svg { stroke-width: 1.8; }
+
+/* ---------- Barra de aplicativo (celular) ---------- */
+.appbar { display: none; }
+@media (max-width: 900px) {
+  .appbar { display: grid; grid-template-columns: repeat(5, 1fr); align-items: end; position: fixed; left: 0; right: 0; bottom: 0; z-index: 61;
+    height: calc(64px + env(safe-area-inset-bottom)); padding: 0 6px env(safe-area-inset-bottom);
+    background: #FFFFFF; border-top: 1px solid rgba(28, 24, 25, 0.06); box-shadow: 0 -6px 20px rgba(28, 24, 25, 0.06); }
+  .appbar__item { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; height: 64px;
+    background: none; border: 0; padding: 0; color: #6B6163; font-family: var(--sans); font-size: 11.5px; font-weight: 600; letter-spacing: 0; text-decoration: none; cursor: pointer; }
+  .appbar__item svg { width: 24px; height: 24px; }
+  .appbar__item.is-active { color: var(--rose-texto); }
+  .appbar__item--main { justify-content: flex-end; padding-bottom: 9px; color: var(--texto); }
+  .appbar__main-ico { display: grid; place-items: center; width: 58px; height: 58px; margin-top: -26px; border-radius: 50%;
+    background: var(--rose); color: #fff; border: 4px solid #fff; box-shadow: 0 6px 16px rgba(219, 107, 137, 0.35); }
+  .appbar__main-ico svg { width: 26px; height: 26px; }
+  .appbar__bag { position: relative; display: inline-flex; }
+  .appbar__count { position: absolute; top: -6px; right: -9px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px;
+    background: var(--rose); color: #fff; font-size: 11px; font-weight: 700; display: grid; place-items: center; line-height: 1; }
+  .appbar__count[hidden] { display: none; }
+  .appbar__item:active { transform: scale(0.94); }
+  /* Espaço para a barra e para o que flutua acima dela */
+  body.has-appbar { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
+  body.has-appbar .wa-float { --wa-bottom: calc(76px + env(safe-area-inset-bottom)); }
+  body.has-appbar.has-sticky-buy .wa-float { bottom: calc(var(--wa-bottom) + 76px); }
+  body.has-appbar .sticky-buy { bottom: calc(64px + env(safe-area-inset-bottom)); padding-bottom: 10px; transform: translateY(calc(100% + 90px)); }
+  body.has-appbar .sticky-buy.is-visible { transform: none; }
+  body.has-appbar .toast { bottom: calc(84px + env(safe-area-inset-bottom)); }
+}
+/* App instalado na tela inicial: respeita o recorte do topo do iPhone */
+@media (display-mode: standalone) {
+  .topbar { padding-top: env(safe-area-inset-top); }
+}
+
+/* ---------- Botão do WhatsApp: mesma tipografia dos outros botões ---------- */
+.btn--whatsapp, .btn.btn--whatsapp { text-transform: none; letter-spacing: 0; font-family: var(--sans); font-weight: 700; font-size: 16px; line-height: 1.2; gap: 10px; justify-content: center; text-align: center; }
+.btn--whatsapp svg { width: 22px; height: 22px; }
+
+/* ---------- Selos da página do produto ---------- */
+.pdp__perks { grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 22px 0 8px; }
+.pdp__perks .seal { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; padding: 16px 8px 14px;
+  background: var(--nude-suave); border-radius: 16px; color: var(--texto); text-decoration: none; line-height: 1.25; }
+.seal__ico { display: grid; place-items: center; width: 44px; height: 44px; margin-bottom: 6px; border-radius: 50%;
+  background: var(--cacau); color: var(--dourado-claro); box-shadow: 0 0 0 3px #fff, 0 0 0 4px rgba(217, 185, 126, 0.55); }
+.pdp__perks .seal__ico svg { width: 22px; height: 22px; color: var(--dourado-claro); stroke-width: 1.8; }
+.seal strong { font-family: var(--sans); font-size: 14px; font-weight: 700; }
+.seal small { font-size: 12.5px; color: var(--text-2); }
+a.seal small { color: var(--rose-texto); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 600px) {
+  .pdp__perks { gap: 8px; }
+  .pdp__perks .seal { padding: 14px 6px 12px; border-radius: 14px; }
+  .seal strong { font-size: 13px !important; }
+  .seal small { font-size: 12px !important; }
+}
+
+/* ---------- Barra de app: ícones e textos mais fortes ---------- */
+@media (max-width: 900px) {
+  .appbar__item { color: var(--texto); font-weight: 700; font-size: 12px; }
+  .appbar__item svg { stroke-width: 2.3; }
+  .appbar__item.is-active { color: var(--rose-escuro); }
+  .appbar__main-ico svg { stroke-width: 2.4; }
+}
+
+/* ---------- Bottom sheet no celular: sacola e filtros sobem de baixo ---------- */
+@media (max-width: 900px) {
+  .drawer, .filters {
+    top: auto; left: 0; right: 0; bottom: 0; width: 100%; border: 0;
+    border-radius: 24px 24px 0 0; box-shadow: 0 -12px 40px rgba(28, 24, 25, 0.18);
+    transform: translateY(105%); transition: transform 0.5s cubic-bezier(0.32, 0.72, 0, 1);
+  }
+  .drawer { height: 90vh; height: 90dvh; }
+  .filters { max-height: 85vh; max-height: 85dvh; padding-top: 0; }
+  .drawer.is-open, .filters.is-open { transform: none; }
+  /* Alcinha para arrastar */
+  .drawer::before, .filters::before {
+    content: ''; position: absolute; top: 8px; left: 50%; z-index: 3; width: 42px; height: 5px; margin-left: -21px;
+    border-radius: 3px; background: rgba(28, 24, 25, 0.22);
+  }
+  .drawer__head, .filters__head { padding-top: 24px; touch-action: none; cursor: grab; }
+  .filters__head { border-radius: 24px 24px 0 0; }
+  .drawer__foot { padding-bottom: calc(14px + env(safe-area-inset-bottom)); }
+}
+
+/* ---------- Troca de ícone/texto com desfoque ---------- */
+.swap { display: inline-flex; align-items: center; gap: inherit; animation: swapIn 0.32s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes swapIn { from { opacity: 0; filter: blur(6px); transform: scale(0.7); } to { opacity: 1; filter: blur(0); transform: none; } }
+@keyframes bump { 0% { transform: scale(0.6); filter: blur(3px); } 45% { transform: scale(1.35); filter: blur(0); } 100% { transform: scale(1); } }
+
+/* ---------- Botão Compartilhar (link direto do produto) ---------- */
+.pdp__share { grid-column: 1 / -1; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px;
+  border: 1px solid rgba(28, 24, 25, 0.18); border-radius: 10px; background: #fff; color: var(--texto);
+  font-family: var(--sans); font-size: 15px; font-weight: 700; cursor: pointer; transition: border-color 0.25s, transform 0.42s cubic-bezier(0.34, 1.8, 0.5, 1); }
+.pdp__share:hover { border-color: var(--texto); }
+.pdp__share:active { transform: scale(0.96); transition-duration: 0.08s; }
+.pdp__share svg { width: 19px; height: 19px; }
+
+/* ---------- Traço do ícone acompanha o peso da letra ao lado ----------
+   Texto regular (400-500) -> traço 1,6 · texto em negrito (700) -> traço 2,1 */
+.btn svg, .pdp__share svg, .seal__ico svg, .pdp__perks .seal__ico svg { stroke-width: 2.1; }
+.shipcalc__label svg, .perk svg, .perks .perk svg, .filter-toggle svg, .contact__item svg { stroke-width: 1.6; }
+.icon-btn svg { stroke-width: 1.8; }
+.rail-btn svg, .hero-nav svg { stroke-width: 1.8; }
+.drawer-empty svg { stroke-width: 1.4 !important; }
+
+/* ---------- Toast: aviso ônix com ícone por tipo e barra de tempo ---------- */
+.toast { gap: 12px; padding: 12px 10px 14px 14px; border: 0; border-radius: 14px; background: var(--cacau); color: var(--cacau-texto);
+  box-shadow: 0 14px 34px rgba(28, 24, 25, 0.28); overflow: hidden; touch-action: pan-y; }
+.toast a { color: var(--dourado-claro); font-weight: 700; text-decoration-color: rgba(217, 185, 126, 0.5); }
+.toast__ico { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--dourado-claro); color: var(--cacau); }
+.toast__ico svg { width: 16px; height: 16px; }
+.toast--success .toast__ico { background: var(--dourado-claro); }
+.toast--warn .toast__ico { background: #F1C76B; }
+.toast--info .toast__ico { background: var(--cacau-texto); }
+.toast--error .toast__ico { background: #E58A8A; }
+.toast__msg { flex: 1; min-width: 0; }
+.toast__action { flex: none; padding: 7px 12px; border-radius: 8px; background: rgba(217, 185, 126, 0.16); color: var(--dourado-claro);
+  font-family: var(--sans); font-size: 14px; font-weight: 700; cursor: pointer; }
+.toast__action:hover { background: rgba(217, 185, 126, 0.28); }
+.toast__close { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; color: rgba(239, 234, 230, 0.6); cursor: pointer; }
+.toast__close:hover { color: #fff; background: rgba(255, 255, 255, 0.08); }
+.toast__close svg { width: 16px; height: 16px; stroke-width: 2; }
+.toast__bar { position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; background: var(--dourado-claro); transform-origin: left; opacity: 0.85; }
+.toast.is-visible .toast__bar { animation: toastBar linear forwards; }
+.toast.is-paused .toast__bar { animation-play-state: paused; }
+@keyframes toastBar { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+.toast.is-visible .toast__ico { animation: swapIn 0.35s 0.1s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+
+/* ---------- Skeleton: formato dos produtos enquanto carrega ---------- */
+.skel { display: block; position: relative; overflow: hidden; border-radius: 8px; background: #EDE9E6; }
+.skel::after { content: ''; position: absolute; inset: 0; transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.75), transparent); animation: skelShine 1.3s ease-in-out infinite; }
+@keyframes skelShine { to { transform: translateX(100%); } }
+.skel--line { height: 12px; margin: 8px 0; }
+.skel--title { height: 26px; width: 220px; margin: 10px 0; }
+.skel--btn { height: 42px; margin-top: 14px; border-radius: 10px; }
+.skel--block { height: 110px; margin-top: 18px; border-radius: 14px; }
+.skel--media { aspect-ratio: 1; border-radius: 0; }
+.skel--gallery { aspect-ratio: 1; border-radius: 18px; }
+.card--skel { pointer-events: none; }
+.card--skel .card__body { display: block; }
+.rail--skel { overflow: hidden; }
+.pdp--skel { padding: 32px 0 60px; }
+@media (max-width: 900px) { .pdp--skel { display: grid; gap: 22px; padding-top: 0; } .skel--gallery { border-radius: 0 0 18px 18px; } }
+
+/* ---------- Janela (modal) ---------- */
+.modal { position: fixed; inset: 0; z-index: 130; display: grid; place-items: start center; padding: 12vh 16px 16px;
+  background: rgba(28, 24, 25, 0.45); backdrop-filter: blur(3px); opacity: 0; visibility: hidden; transition: opacity 0.3s, visibility 0.3s; }
+.modal.is-open { opacity: 1; visibility: visible; }
+.modal__box { width: min(560px, 100%); max-height: 76vh; display: flex; flex-direction: column; background: #fff; border-radius: 22px;
+  box-shadow: 0 30px 80px rgba(28, 24, 25, 0.3); transform: scale(0.6); opacity: 0;
+  transition: transform 0.42s cubic-bezier(0.34, 1.4, 0.5, 1), opacity 0.25s; }
+.modal.is-open .modal__box { transform: none; opacity: 1; }
+.modal__head { display: flex; justify-content: space-between; align-items: center; padding: 18px 16px 10px 24px; }
+.modal__head h3 { font-size: 26px; }
+.modal__body { overflow-y: auto; padding: 0 24px 22px; overscroll-behavior: contain; }
+.modal__text h4 { font-family: var(--sans); font-size: 16px; font-weight: 700; margin: 18px 0 6px; }
+.modal__text p, .modal__text li { font-size: 15px; line-height: 1.6; color: var(--text-2); }
+.modal__text ul { padding-left: 20px; margin: 8px 0; list-style: disc; }
+.modal__actions { display: grid; gap: 12px; justify-items: center; margin-top: 20px; }
+.modal__actions .btn { width: 100%; }
+.modal__link { font-size: 15px; font-weight: 700; color: var(--texto); text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 900px) {
+  .modal { place-items: end stretch; padding: 0; }
+  .modal__box { width: 100%; max-height: 86vh; max-height: 86dvh; border-radius: 24px 24px 0 0; transform: translateY(100%); opacity: 1;
+    transition: transform 0.5s cubic-bezier(0.32, 0.72, 0, 1); padding-bottom: env(safe-area-inset-bottom); }
+  .modal__head { padding-top: 24px; position: relative; }
+  .modal__head::before { content: ''; position: absolute; top: 8px; left: 50%; width: 42px; height: 5px; margin-left: -21px; border-radius: 3px; background: rgba(28, 24, 25, 0.22); }
+}
+
+/* ---------- Dica ao passar o mouse (tooltip) — só no computador ---------- */
+@media (hover: hover) and (pointer: fine) {
+  [data-tip] { position: relative; }
+  [data-tip]::after { content: attr(data-tip); position: absolute; left: 50%; top: calc(100% + 8px); z-index: 90; pointer-events: none;
+    padding: 6px 10px; border-radius: 8px; background: var(--cacau); color: var(--cacau-texto); font-family: var(--sans);
+    font-size: 13px; font-weight: 500; letter-spacing: 0; text-transform: none; white-space: nowrap;
+    opacity: 0; transform: translate(-50%, -4px); transition: opacity 0.18s, transform 0.18s; }
+  [data-tip]:hover::after, [data-tip]:focus-visible::after { opacity: 1; transform: translate(-50%, 0); transition-delay: 0.35s; }
+  .pay-badge[data-tip]::after { top: auto; bottom: calc(100% + 8px); left: auto; right: 0; transform: translateY(4px); }
+  .pay-badge[data-tip]:hover::after, .pay-badge[data-tip]:focus-visible::after { transform: none; }
+}
+
+/* ---------- Micro-animações de compra ---------- */
+/* Botão: afunda ao tocar (antecipação) e volta com mola */
+.btn { transition: background-color 0.25s, color 0.25s, border-color 0.25s, transform 0.42s cubic-bezier(0.34, 1.8, 0.5, 1); }
+.btn:active:not(:disabled) { transform: scale(0.93, 0.9); transition-duration: 0.08s; }
+.btn.is-added { background: var(--cacau) !important; color: var(--dourado-claro) !important; animation: btnPop 0.45s cubic-bezier(0.34, 1.8, 0.5, 1); }
+.btn.is-added { gap: 8px; }
+.btn.is-added svg { display: inline-block; width: 16px; height: 16px; animation: checkDraw 0.35s 0.05s ease-out both; stroke-dasharray: 24; }
+@keyframes btnPop { 0% { transform: scale(0.92, 0.88); } 60% { transform: scale(1.04, 1.06); } 100% { transform: none; } }
+@keyframes checkDraw { from { stroke-dashoffset: 24; } to { stroke-dashoffset: 0; } }
+
+/* Produto voando até a sacola */
+.fly-item { position: fixed; z-index: 140; pointer-events: none; will-change: transform; }
+.fly-item__in { width: 100%; height: 100%; border-radius: 50%; overflow: hidden; background: #fff;
+  box-shadow: 0 12px 30px rgba(28, 24, 25, 0.25), 0 0 0 3px var(--rose); will-change: transform, opacity; }
+.fly-item__in img { width: 100%; height: 100%; object-fit: contain; padding: 8%; }
+
+/* Sacola recebe o produto: achata no impacto e volta com mola */
+.bag-hit { animation: bagHit 0.55s cubic-bezier(0.34, 1.6, 0.5, 1); }
+@keyframes bagHit { 0% { transform: scale(1); } 25% { transform: scale(1.3, 0.75); } 55% { transform: scale(0.9, 1.15); } 100% { transform: scale(1); } }
+.appbar__count.bump { animation: bump 0.5s var(--ease-out); }
+
+/* Sacola: produtos primeiro; produtos + frete rolam juntos, totais fixos embaixo */
+.drawer__scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+.drawer__scroll .drawer__body { flex: none; overflow: visible; }
+.drawer__scroll .drawer__ship { border-bottom: 0; border-top: 1px solid var(--line); padding-bottom: 18px; }
+@media (max-width: 600px) {
+  .drawer__head { padding: 14px 20px; }
+  .drawer__scroll .drawer__body, .drawer__scroll .drawer__ship { padding-left: 20px; padding-right: 20px; }
+  .drawer__foot { padding: 12px 20px calc(14px + env(safe-area-inset-bottom)); gap: 8px; }
+  .drawer__foot .btn { min-height: 48px; }
+  .drawer__line { margin-bottom: 0; }
+  .drawer__total strong { font-size: 22px; }
+}
+
+/* Itens da sacola entram um depois do outro ao abrir */
+.drawer.is-staggered .line-item { animation: fadeUp 0.42s var(--ease-out) both; animation-delay: calc(var(--i, 0) * 70ms + 140ms); }
+
+/* Fim do pedido: check desenhado + brilho (regra de pico e fim) */
+.order-check { position: relative; width: 84px; height: 84px; }
+.order-check svg { width: 100%; height: 100%; overflow: visible; }
+.order-check__ring { fill: none; stroke: var(--rose); stroke-width: 3; stroke-dasharray: 227; stroke-dashoffset: 227; transform: rotate(-90deg); transform-origin: center; animation: ringDraw 0.6s 0.1s cubic-bezier(0.65, 0, 0.35, 1) forwards; }
+.order-check__fill { fill: var(--rose); transform-origin: center; transform: scale(0); animation: fillPop 0.45s 0.6s cubic-bezier(0.34, 1.6, 0.5, 1) forwards; }
+.order-check__tick { fill: none; stroke: #fff; stroke-width: 4.5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 50; stroke-dashoffset: 50; animation: tickDraw 0.35s 0.85s ease-out forwards; }
+.order-check__spark { position: absolute; left: 50%; top: 50%; width: 7px; height: 7px; margin: -3.5px; border-radius: 50%; background: var(--dourado-claro); opacity: 0;
+  animation: spark 0.7s 0.75s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+@keyframes ringDraw { to { stroke-dashoffset: 0; } }
+@keyframes fillPop { to { transform: scale(1); } }
+@keyframes tickDraw { to { stroke-dashoffset: 0; } }
+@keyframes spark { 0% { opacity: 1; transform: rotate(var(--a)) translateY(-40px) scale(1); } 55% { opacity: 1; } 100% { opacity: 0; transform: rotate(var(--a)) translateY(-66px) scale(0.4); } }
+.order-ready.is-celebrating > :not(.order-check) { animation: fadeUp 0.5s var(--ease-out) both; }
+.order-ready.is-celebrating > :nth-child(2) { animation-delay: 0.9s; }
+.order-ready.is-celebrating > :nth-child(3) { animation-delay: 1s; }
+.order-ready.is-celebrating > :nth-child(4) { animation-delay: 1.1s; }
+.order-ready.is-celebrating > :nth-child(5) { animation-delay: 1.2s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .order-check__ring { stroke-dashoffset: 0; }
+  .order-check__fill { transform: none; }
+  .order-check__tick { stroke-dashoffset: 0; }
+  .btn.is-added svg { stroke-dasharray: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
