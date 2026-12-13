@@ -1558,6 +1558,7 @@ a.seal small { color: var(--rose-texto); font-weight: 700; text-decoration: unde
 .share-sheet__row { display: grid; grid-template-columns: repeat(auto-fit, minmax(68px, 1fr)); gap: 8px; padding-bottom: 6px; }
 .share-opt { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 0; border: 0; background: none; cursor: pointer;
   font-family: var(--sans); font-size: 13px; font-weight: 500; color: var(--texto); line-height: 1.2; text-align: center; }
+a.share-opt { text-decoration: none; color: var(--texto); }
 .share-opt__ico { display: grid; place-items: center; width: 62px; height: 62px; border-radius: 50%; background: #EFEFF2; color: var(--texto);
   transition: transform 0.4s cubic-bezier(0.34, 1.8, 0.5, 1); }
 .share-opt__ico svg { width: 26px; height: 26px; }
