@@ -1560,7 +1560,10 @@ a.seal small { color: var(--rose-texto); font-weight: 700; text-decoration: unde
 .acc-link { justify-self: center; padding: 6px; border: 0; background: none; font: 700 14px var(--sans); color: var(--texto); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .acc-note { margin: 18px 0 0; font-size: 14px; color: var(--text-2); text-align: center; line-height: 1.5; }
 .acc-error { margin: 0; padding: 10px 12px; border-radius: 10px; background: rgba(201, 81, 111, 0.08); color: var(--rose-escuro); font-size: 14px; font-weight: 500; }
-.acc-consent { font-size: 14px; color: var(--text-2); }
+.acc-consent, .acc-remember { font-size: 14px; color: var(--text-2); }
+.acc-remember i, .acc-consent i { width: 20px; height: 20px; border-radius: 6px; border-color: rgba(28, 24, 25, 0.35); }
+.acc-remember input:checked + i, .acc-consent input:checked + i { background: var(--rose); }
+.acc-remember input:checked + i::after, .acc-consent input:checked + i::after { border-color: #fff; left: 6px; top: 2px; }
 .acc-consent a { color: var(--texto); font-weight: 700; text-decoration: underline; }
 .acc-done { display: grid; justify-items: center; gap: 10px; text-align: center; }
 .acc-done > svg { width: 56px; height: 56px; padding: 11px; border-radius: 50%; background: var(--rose); color: #fff; }
