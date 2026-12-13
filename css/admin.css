@@ -64,6 +64,57 @@ body.admin { min-height: 100vh; background: var(--bg); }
 .adm-switch input:focus-visible + i { outline: 2px solid var(--gold-light); outline-offset: 2px; }
 .adm-foot { text-align: center; font-size: 13px; color: var(--muted); margin-top: 24px; }
 
+/* Abas Estoque | Pedidos */
+.adm-tabs { display: flex; gap: 6px; margin-bottom: 22px; padding: 4px; border-radius: 12px; background: var(--nude-suave); width: max-content; }
+.adm-tabs button { display: inline-flex; align-items: center; gap: 8px; padding: 9px 18px; border: 0; border-radius: 9px; background: none; font: 700 14px var(--sans); color: var(--text-2); cursor: pointer; }
+.adm-tabs button[aria-selected="true"] { background: #fff; color: var(--texto); box-shadow: 0 2px 8px rgba(28, 24, 25, 0.08); }
+.adm-tabs__count { min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; background: var(--rose); color: #fff; font-size: 11px; display: grid; place-items: center; }
+
+/* Pedidos */
+.adm-filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.adm-filters button { padding: 7px 14px; border: 1px solid var(--line-strong); border-radius: 99px; background: #fff; font: 700 13px var(--sans); color: var(--text-2); cursor: pointer; }
+.adm-filters button span { color: var(--muted); margin-left: 4px; }
+.adm-filters button.is-active { background: var(--cacau); border-color: var(--cacau); color: var(--cacau-texto); }
+.adm-filters button.is-active span { color: var(--dourado-claro); }
+.adm-orders { display: grid; gap: 12px; }
+.adm-empty { padding: 28px; text-align: center; color: var(--muted); border: 1px dashed var(--line-strong); border-radius: var(--radius); }
+.adm-empty.is-err { color: var(--error); }
+.adm-order { border: 1px solid var(--line); border-left: 4px solid var(--line-strong); border-radius: var(--radius); background: var(--surface); padding: 14px 16px; display: grid; gap: 12px; transition: box-shadow 0.4s; }
+.adm-order--recebido { border-left-color: var(--rose); }
+.adm-order--pago, .adm-order--separando { border-left-color: var(--dourado-claro); }
+.adm-order--enviado { border-left-color: #4a7fd4; }
+.adm-order--entregue { border-left-color: var(--ok); }
+.adm-order--cancelado { border-left-color: var(--muted); opacity: 0.75; }
+.adm-order.is-saved { box-shadow: 0 0 0 3px rgba(31, 168, 85, 0.25); }
+.adm-order__head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.adm-order__head > div { display: grid; }
+.adm-order__head strong { font-size: 16px; letter-spacing: 0.03em; }
+.adm-order__head small { font-size: 12px; color: var(--muted); }
+.adm-order__total { margin-left: auto; font-size: 17px; }
+.adm-chip.is-recebido { color: var(--rose-escuro); }
+.adm-chip.is-pago, .adm-chip.is-separando { color: #9a7634; }
+.adm-chip.is-enviado { color: #3567b5; }
+.adm-chip.is-entregue { color: var(--ok); }
+.adm-chip.is-cancelado { color: var(--muted); }
+.adm-order__body { display: grid; grid-template-columns: 1.2fr 1fr; gap: 14px; font-size: 14px; }
+.adm-order__who { display: grid; gap: 3px; color: var(--text-2); }
+.adm-order__who b { color: var(--texto); font-size: 15px; }
+.adm-order__who a { color: #1a8f4a; font-weight: 700; }
+.adm-order__items { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; color: var(--text-2); }
+.adm-order__items b { float: right; color: var(--texto); }
+.adm-order__edit { display: grid; grid-template-columns: 1fr 1.3fr auto auto; gap: 10px; align-items: end; padding-top: 12px; border-top: 1px solid var(--line); }
+.adm-order__edit .field { margin: 0; }
+.adm-order__edit select, .adm-order__edit input { height: 40px; }
+.adm-order__edit .btn { min-height: 40px; padding: 0 16px; font-size: 14px; }
+
+@media (max-width: 640px) {
+  .adm-order__body { grid-template-columns: 1fr; }
+  .adm-order__edit { grid-template-columns: 1fr 1fr; }
+  .adm-order__edit .field:nth-child(2) { grid-column: 2; }
+  .adm-tabs { width: 100%; }
+  .adm-tabs button { flex: 1; justify-content: center; }
+}
+
 @media (max-width: 640px) {
   .adm-item { grid-template-columns: 60px 1fr; gap: 12px; }
   .adm-item > img { width: 60px; height: 76px; }

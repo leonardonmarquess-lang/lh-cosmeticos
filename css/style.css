@@ -399,7 +399,7 @@ body.has-sticky-buy .wa-float { bottom: 92px; }
 .club small { display: block; margin-top: 10px; color: var(--muted); font-size: 12px; }
 
 /* ---------- Páginas internas ---------- */
-.page-hero { padding: clamp(40px, 6vw, 80px) 0 clamp(28px, 4vw, 48px); text-align: center; }
+.page-hero { padding: clamp(40px, 6vw, 80px) var(--gutter) clamp(28px, 4vw, 48px); text-align: center; }
 .page-hero .eyebrow { margin-bottom: 12px; }
 .page-hero .lead { margin: 14px auto 0; }
 .breadcrumb { display: flex; gap: 8px; flex-wrap: wrap; font-size: 12px; color: var(--muted); }
@@ -1549,6 +1549,97 @@ a.seal small { color: var(--rose-texto); font-weight: 700; text-decoration: unde
   .modal__head { padding-top: 24px; position: relative; }
   .modal__head::before { content: ''; position: absolute; top: 8px; left: 50%; width: 42px; height: 5px; margin-left: -21px; border-radius: 3px; background: rgba(28, 24, 25, 0.22); }
 }
+
+/* ---------- Minha conta ---------- */
+.account { display: grid; justify-items: center; }
+.acc-card { width: min(100%, 460px); padding: clamp(22px, 4vw, 32px); border-radius: 22px; background: #fff; box-shadow: 0 10px 34px rgba(28, 24, 25, 0.08); }
+.acc-card .form { display: grid; gap: 14px; }
+.acc-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; margin-bottom: 22px; border-radius: 12px; background: var(--nude-suave); }
+.acc-tabs button { padding: 11px; border: 0; border-radius: 9px; background: none; font: 700 15px var(--sans); color: var(--text-2); cursor: pointer; transition: background 0.25s, color 0.25s; }
+.acc-tabs button[aria-selected="true"] { background: #fff; color: var(--texto); box-shadow: 0 2px 8px rgba(28, 24, 25, 0.08); }
+.acc-link { justify-self: center; padding: 6px; border: 0; background: none; font: 700 14px var(--sans); color: var(--texto); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.acc-note { margin: 18px 0 0; font-size: 14px; color: var(--text-2); text-align: center; line-height: 1.5; }
+.acc-error { margin: 0; padding: 10px 12px; border-radius: 10px; background: rgba(201, 81, 111, 0.08); color: var(--rose-escuro); font-size: 14px; font-weight: 500; }
+.acc-consent { font-size: 14px; color: var(--text-2); }
+.acc-consent a { color: var(--texto); font-weight: 700; text-decoration: underline; }
+.acc-done { display: grid; justify-items: center; gap: 10px; text-align: center; }
+.acc-done > svg { width: 56px; height: 56px; padding: 11px; border-radius: 50%; background: var(--rose); color: #fff; }
+.acc-done p { color: var(--text-2); margin: 0 0 8px; }
+.btn.is-loading { opacity: 0.7; pointer-events: none; }
+.acc-grid { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 28px; align-items: start; }
+.acc-h { font-size: 26px; margin-bottom: 14px; }
+.acc-side { width: 100%; position: sticky; top: calc(var(--header-h, 80px) + 20px); }
+.acc-side .acc-h { font-size: 22px; }
+.acc-email { margin: 16px 0 4px; font-size: 13px; color: var(--muted); text-align: center; word-break: break-all; }
+.acc-empty { width: 100%; text-align: center; display: grid; gap: 8px; justify-items: center; }
+.acc-empty p { color: var(--text-2); margin: 0 0 8px; }
+#ordersList { display: grid; gap: 16px; }
+#ordersList .skel--block { height: 180px; margin: 0; }
+@media (max-width: 900px) {
+  .acc-grid { grid-template-columns: 1fr; }
+  .acc-side { position: static; }
+}
+
+/* Cartão de pedido */
+.order-card, .track-result { display: grid; gap: 16px; padding: clamp(16px, 3vw, 22px); border-radius: 20px; background: #fff; box-shadow: 0 8px 28px rgba(28, 24, 25, 0.07); }
+.track-result { margin-top: 18px; box-shadow: none; border: 1px solid var(--line); }
+.order-card__head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; }
+.order-card__head > div { display: grid; }
+.order-card__head small { font-size: 12px; color: var(--muted); }
+.order-card__head strong { font-size: 16px; letter-spacing: 0.02em; }
+.order-badge { margin-left: auto; padding: 6px 12px; border-radius: 99px; font-size: 13px; font-weight: 700; background: var(--nude-suave); color: var(--texto); }
+.order-badge--recebido { background: rgba(219, 107, 137, 0.12); color: var(--rose-escuro); }
+.order-badge--pago, .order-badge--separando { background: rgba(217, 185, 126, 0.22); color: #7a5b24; }
+.order-badge--enviado { background: rgba(74, 127, 212, 0.12); color: #2f5ea8; }
+.order-badge--entregue { background: rgba(31, 168, 85, 0.12); color: #17803f; }
+.order-badge--cancelado { background: var(--nude); color: var(--text-2); }
+/* Linha do tempo */
+.order-steps { display: grid; grid-template-columns: repeat(5, 1fr); margin: 0; padding: 0; list-style: none; }
+.order-steps li { position: relative; display: grid; justify-items: center; gap: 6px; text-align: center; }
+.order-steps li + li::before { content: ''; position: absolute; top: 13px; right: 50%; width: 100%; height: 3px; background: var(--nude); z-index: 0; }
+.order-steps li.is-done + li::before, .order-steps li.is-done + li.is-current::before { background: var(--rose); }
+.order-steps__dot { position: relative; z-index: 1; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: #fff; border: 3px solid var(--nude); color: #fff; }
+.order-steps li.is-done .order-steps__dot, .order-steps li.is-current .order-steps__dot { background: var(--rose); border-color: var(--rose); }
+.order-steps li.is-current .order-steps__dot { box-shadow: 0 0 0 5px rgba(219, 107, 137, 0.18); }
+.order-steps__dot svg { width: 13px; height: 13px; }
+.order-steps__txt { display: grid; font-size: 12.5px; line-height: 1.25; color: var(--muted); }
+.order-steps li.is-done .order-steps__txt, .order-steps li.is-current .order-steps__txt { color: var(--texto); }
+.order-steps__txt strong { font-weight: 700; }
+.order-steps__txt small { font-size: 11.5px; color: var(--muted); }
+.order-cancel { padding: 12px 14px; border-radius: 12px; background: var(--nude-suave); color: var(--text-2); font-size: 14px; }
+/* Rastreio */
+.order-track { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 12px 14px; border-radius: 14px; background: var(--cacau); color: var(--cacau-texto); }
+.order-track > div { display: grid; }
+.order-track small { font-size: 12px; color: var(--dourado-claro); }
+.order-track strong { font-size: 17px; letter-spacing: 0.06em; color: #fff; }
+.order-track .btn { min-height: 40px; background: var(--dourado-claro); color: var(--cacau); border-radius: 10px; }
+.order-track__wait { margin: 0; font-size: 14px; color: var(--text-2); }
+.order-card__items summary { cursor: pointer; font-size: 14px; font-weight: 700; color: var(--texto); }
+.order-card__items ul { display: grid; gap: 8px; margin: 12px 0 0; padding: 0; list-style: none; }
+.order-card__items li { display: grid; grid-template-columns: 44px 1fr auto; gap: 10px; align-items: center; font-size: 14px; }
+.order-card__items img { width: 44px; height: 44px; object-fit: contain; border-radius: 8px; background: var(--nude-suave); }
+.order-card__addr { margin: 12px 0 0; font-size: 13px; color: var(--text-2); }
+.order-card__help { display: inline-flex; align-items: center; gap: 8px; justify-self: start; font-size: 14px; font-weight: 700; color: #17803f; }
+.order-card__help svg { width: 18px; height: 18px; }
+@media (max-width: 600px) {
+  .order-badge { margin-left: 0; }
+  .order-steps__txt { font-size: 11px; }
+  .order-steps__txt small { display: none; }
+}
+/* Acompanhar sem conta */
+.account-track { display: grid; grid-template-columns: 1fr 1.2fr; gap: 32px; align-items: start; }
+.account-track h2 { margin-bottom: 10px; }
+.account-track .form-card { display: grid; gap: 14px; }
+@media (max-width: 900px) { .account-track { grid-template-columns: 1fr; gap: 18px; } }
+/* Checkout: aviso da conta e código do pedido */
+.checkout-account { display: flex; align-items: center; gap: 12px; padding: 12px 14px; margin-bottom: 18px; border-radius: 14px; background: var(--nude-suave); font-size: 14px; color: var(--text-2); line-height: 1.45; }
+.checkout-account svg { width: 22px; height: 22px; flex: none; color: var(--texto); stroke-width: 1.8; }
+.checkout-account a { color: var(--texto); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.order-ready__code { display: grid; padding: 10px 22px; border-radius: 14px; background: var(--cacau); }
+.order-ready__code small { font-size: 12px; color: var(--dourado-claro); }
+.order-ready__code strong { font-size: 24px; letter-spacing: 0.08em; color: #fff; }
+.order-ready__follow { font-size: 14px; color: var(--text-2); margin: 0; }
+.order-ready__follow a { color: var(--texto); font-weight: 700; text-decoration: underline; }
 
 /* ---------- Quadro de compartilhar (estilo Instagram) ---------- */
 .share-sheet__product { display: flex; align-items: center; gap: 12px; padding: 10px; margin-bottom: 18px; border-radius: 14px; background: var(--nude-suave); }
