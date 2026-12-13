@@ -87,12 +87,13 @@ CATALOG_READY.then(() => {
           </div>
           <button class="btn" id="addBtn" ${canBuy ? '' : 'disabled'}>${ICONS.bag} ${soon ? 'Em breve' : 'Comprar'}</button>
           <a class="btn btn--whatsapp" id="waBtn" target="_blank" rel="noopener">${ICONS.whatsapp} ${soon ? 'Quero ser avisada no lançamento' : p.stock <= 0 ? 'Avise-me pelo WhatsApp' : 'Comprar pelo WhatsApp'}</a>
+          <button class="pdp__share" id="shareBtn" type="button">${ICONS.share} Compartilhar com uma amiga</button>
         </div>
 
         <div class="pdp__perks fade-seq" style="animation-delay:.35s">
-          <div>${ICONS.truck}<span>Envio para todo o Brasil · Postagem em até ${SHIPPING.handlingDays || 1} dia útil</span></div>
-          <div>${ICONS.shield}<span>Produto importado original</span></div>
-          <div>${ICONS.return}<span>Troca ou devolução em até 7 dias · <a href="entrega.html" style="text-decoration:underline;text-underline-offset:3px">Ver política</a></span></div>
+          <div class="seal"><span class="seal__ico">${ICONS.truck}</span><strong>Envio para todo o Brasil</strong><small>Postagem em até ${SHIPPING.handlingDays || 1} dia útil</small></div>
+          <div class="seal"><span class="seal__ico">${ICONS.shield}</span><strong>Produto original</strong><small>Importado</small></div>
+          <a class="seal" href="entrega.html#trocas"><span class="seal__ico">${ICONS.return}</span><strong>Troca em até 7 dias</strong><small>Ver política</small></a>
         </div>
 
         <div class="pdp__ship fade-seq" style="animation-delay:.4s" id="pdpShip" data-shipcalc></div>
@@ -163,14 +164,41 @@ CATALOG_READY.then(() => {
   $('#qtyMinus').onclick = () => setQty(qty - 1);
   $('#qtyPlus').onclick = () => setQty(qty + 1);
   qtyInput.onchange = () => setQty(qtyInput.value);
-  $('#addBtn').onclick = () => addToCart(p.id, qty);
+  $('#addBtn').onclick = (e) => addToCart(p.id, qty, { from: e.currentTarget });
+
+  // Selo de trocas: abre a política numa janela, sem sair do produto
+  const returnsSeal = $('.pdp__perks a.seal');
+  if (returnsSeal) returnsSeal.onclick = (e) => { e.preventDefault(); openReturnsPolicy(returnsSeal); };
+
+  // Compartilhar: abre o menu do celular com o link direto deste produto
+  $('#shareBtn').onclick = async (e) => {
+    const btn = e.currentTarget;
+    const url = new URL(`produto.html?id=${encodeURIComponent(p.id)}`, location.href).href;
+    if (navigator.share) {
+      try { await navigator.share({ title: p.name, text: `Olha esse ${p.name} na L&H Cosméticos:`, url }); } catch (err) { /* cancelou */ }
+      return;
+    }
+    // Sem menu de compartilhar (ex.: navegador antigo ou endereço sem https): copia o link
+    let copied = false;
+    try { await navigator.clipboard.writeText(url); copied = true; } catch (err) {
+      const ta = document.createElement('textarea');
+      ta.value = url; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px';
+      document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, url.length);
+      try { copied = document.execCommand('copy'); } catch (e) { copied = false; }
+      ta.remove();
+    }
+    // Último recurso: abre o WhatsApp para a cliente escolher a amiga (sem número fixo)
+    if (!copied) { window.open(`https://wa.me/?text=${encodeURIComponent(`Olha esse ${p.name} na L&H Cosméticos: ${url}`)}`, '_blank', 'noopener'); return; }
+    swapContent(btn, `${CHECK_SVG} Link copiado`);
+    setTimeout(() => restoreContent(btn), 2000);
+  };
 
   /* Barra fixa (mobile) */
   $('#stickyBuy').innerHTML = `
     <div class="sticky-buy__info"><strong>${p.name}</strong><span>${BRL(p.price)}</span></div>
     <a class="btn btn--whatsapp" id="stickyWa" target="_blank" rel="noopener" aria-label="Comprar pelo WhatsApp">${ICONS.whatsapp}</a>
     <button class="btn" id="stickyAdd" ${canBuy ? '' : 'disabled'}>${soon ? 'Em breve' : 'Comprar'}</button>`;
-  $('#stickyAdd').onclick = () => addToCart(p.id, qty);
+  $('#stickyAdd').onclick = (e) => addToCart(p.id, qty, { from: e.currentTarget });
   updateWa();
   if (matchMedia('(max-width: 900px)').matches) {
     document.body.classList.add('has-sticky-buy');

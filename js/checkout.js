@@ -79,14 +79,22 @@ CATALOG_READY.then(() => {
     // Tela de confirmação com botão de envio (funciona mesmo quando o celular
     // bloqueia a abertura automática do WhatsApp)
     root.innerHTML = `
-      <div class="order-ready" style="grid-column:1/-1">
-        <span class="order-ready__icon">${ICONS.whatsapp}</span>
+      <div class="order-ready is-celebrating" style="grid-column:1/-1">
+        <span class="order-check" aria-hidden="true">
+          <svg viewBox="0 0 84 84"><circle class="order-check__ring" cx="42" cy="42" r="36"/><circle class="order-check__fill" cx="42" cy="42" r="31"/><path class="order-check__tick" d="M29 43 38.5 52.5 56 34"/></svg>
+          ${[0, 45, 90, 135, 180, 225, 270, 315].map((a) => `<i class="order-check__spark" style="--a:${a}deg"></i>`).join('')}
+        </span>
         <h2>Seu pedido está pronto!</h2>
         <p>Toque no botão abaixo para enviar o pedido pelo WhatsApp. Em seguida, enviamos a chave Pix e o valor total para você pagar.</p>
         <a class="btn btn--whatsapp btn--block order-ready__send" href="${url}" target="_blank" rel="noopener">${ICONS.whatsapp} Enviar pedido no WhatsApp</a>
         <a class="order-ready__back" href="index.html">Voltar para a loja</a>
       </div>`;
     scrollTo({ top: 0, behavior: 'smooth' });
+    // Quando a cliente volta do WhatsApp, o check se desenha de novo: o fim fica marcado
+    document.addEventListener('visibilitychange', () => {
+      const c = $('.order-check');
+      if (c && document.visibilityState === 'visible') c.replaceWith(c.cloneNode(true));
+    });
     $('.order-ready__send').addEventListener('click', () => {
       // Pedido enviado: esvazia a sacola
       setTimeout(() => { Cart.clear(); updateCartCount(); }, 300);

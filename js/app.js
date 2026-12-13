@@ -27,11 +27,12 @@ const ICONS = {
   whatsapp: '<svg viewBox="0 0 32 32" fill="currentColor"><path d="M16 3C8.8 3 3 8.8 3 16c0 2.3.6 4.5 1.7 6.5L3 29l6.7-1.7c1.9 1 4.1 1.6 6.3 1.6 7.2 0 13-5.8 13-13S23.2 3 16 3Zm0 23.7c-2 0-3.9-.5-5.6-1.5l-.4-.2-4 1 1.1-3.9-.3-.4A10.6 10.6 0 0 1 5.3 16C5.3 10.1 10.1 5.3 16 5.3S26.7 10.1 26.7 16 21.9 26.7 16 26.7Zm5.9-8c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2l-1 1.2c-.2.2-.4.2-.7.1-.3-.2-1.4-.5-2.6-1.6-1-.9-1.6-1.9-1.8-2.2-.2-.3 0-.5.1-.7l.5-.6.3-.5c.1-.2 0-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.2 1.1-1.2 2.8s1.2 3.2 1.4 3.5c.2.2 2.4 3.6 5.7 5 .8.3 1.4.5 1.9.7.8.2 1.5.2 2.1.1.6-.1 1.9-.8 2.2-1.5.3-.7.3-1.4.2-1.5-.1-.2-.3-.2-.6-.4Z"/></svg>',
   instagram: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6" fill="currentColor"/></svg>',
   tiktok: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5"/><path d="M14 3c.5 2.8 2.3 4.5 5 4.8"/></svg>',
+  share: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7.5 7.5 4.5-4.5 4.5 4.5"/><path d="M8 11H6a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-2"/></svg>',
   facebook: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M14 8h3V4h-3a4 4 0 0 0-4 4v3H7v4h3v6h4v-6h3l1-4h-4V8Z"/></svg>',
 };
 
 /* Selo "pix" do rodapé: fundo escuro, símbolo verde-água e a palavra pix */
-const PIX_BADGE = `<span class="pay-badge" role="img" aria-label="Aceitamos Pix" title="Aceitamos Pix">
+const PIX_BADGE = `<span class="pay-badge" role="img" aria-label="Aceitamos Pix" data-tip="Pague com Pix: enviamos a chave pelo WhatsApp" tabindex="0">
   <svg viewBox="0 0 76 30" width="76" height="30" aria-hidden="true">
     <rect width="76" height="30" rx="5" fill="#1C1819"/>
     <g transform="translate(17 15) rotate(45)" fill="#32BCAD">
@@ -357,9 +358,9 @@ function renderHeader() {
         </div>
         <a href="index.html" class="logo" aria-label="L&amp;H Cosméticos — página inicial">${LOGO()}</a>
         <div class="header__actions">
-          <button class="icon-btn search-toggle" data-open="search" aria-label="Buscar">${ICONS.search}</button>
-          <a class="icon-btn icon-btn--account" href="contato.html" aria-label="Atendimento">${ICONS.user}</a>
-          <button class="icon-btn" data-open="cart" aria-label="Abrir sacola">${ICONS.bag}<span class="cart-count" id="cartCount">0</span></button>
+          <button class="icon-btn search-toggle" data-open="search" aria-label="Buscar" data-tip="Buscar">${ICONS.search}</button>
+          <a class="icon-btn icon-btn--account" href="contato.html" aria-label="Atendimento" data-tip="Atendimento">${ICONS.user}</a>
+          <button class="icon-btn" data-open="cart" aria-label="Abrir sacola" data-tip="Sacola">${ICONS.bag}<span class="cart-count" id="cartCount">0</span></button>
         </div>
       </div>
       <nav class="catnav" aria-label="Categorias"><div class="container">${catLinks}</div></nav>
@@ -402,8 +403,10 @@ function renderHeader() {
         <h3>Sua sacola <small id="cartLabel"></small></h3>
         <button class="icon-btn" data-close aria-label="Fechar sacola">${ICONS.close}</button>
       </div>
-      <div class="drawer__ship" id="cartShip"><div id="cartFree"></div><div id="cartShipCalc" data-shipcalc></div></div>
-      <div class="drawer__body" id="cartBody"></div>
+      <div class="drawer__scroll">
+        <div class="drawer__body" id="cartBody"></div>
+        <div class="drawer__ship" id="cartShip"><div id="cartFree"></div><div id="cartShipCalc" data-shipcalc></div></div>
+      </div>
       <div class="drawer__foot" id="cartFoot"></div>
     </aside>
   `
@@ -455,11 +458,60 @@ function renderFooter() {
 
 /* ---------- Painéis (menu, busca, sacola) ---------- */
 let openPanel = null;
-function open(id) {
+let revealAnim = null;
+// No celular, a sacola e os filtros viram "bottom sheet": sobem de baixo e fecham puxando para baixo
+const isSheet = () => matchMedia('(max-width: 900px)').matches;
+
+(() => {
+  let drag = null;
+  document.addEventListener('pointerdown', (e) => {
+    if (!isSheet() || e.button > 0) return;
+    const sheet = e.target.closest && e.target.closest('.drawer.is-open, .filters.is-open');
+    if (!sheet || e.target.closest('button, a, input, select, label')) return;
+    const top = sheet.getBoundingClientRect().top;
+    const inHandle = e.clientY - top < 30 || e.target.closest('.drawer__head, .filters__head');
+    if (!inHandle) return;
+    drag = { sheet, y0: e.clientY, t0: performance.now(), dy: 0 };
+    sheet.style.transition = 'none';
+  });
+  addEventListener('pointermove', (e) => {
+    if (!drag) return;
+    const dy = e.clientY - drag.y0;
+    // Para cima: estica pouco e resiste (efeito elástico); para baixo: acompanha o dedo
+    drag.dy = dy;
+    drag.sheet.style.transform = `translateY(${dy > 0 ? dy : dy / 5}px)`;
+  }, { passive: true });
+  const end = () => {
+    if (!drag) return;
+    const { sheet, dy, t0 } = drag;
+    drag = null;
+    const speed = dy / (performance.now() - t0);
+    sheet.style.transition = '';
+    sheet.style.transform = '';
+    if (dy > 110 || (dy > 30 && speed > 0.6)) close();
+  };
+  addEventListener('pointerup', end);
+  addEventListener('pointercancel', end);
+})();
+function open(id, { origin = null } = {}) {
   close();
   const el = document.getElementById(id);
   if (!el) return;
-  el.classList.add('is-open');
+  if (id === 'cart') { el.classList.add('is-staggered'); setTimeout(() => el.classList.remove('is-staggered'), 1000); }
+  // Sacola: cresce em círculo a partir do ícone/botão tocado (origem do toque)
+  if (id === 'cart' && origin && !reducedMotion() && el.animate && !isSheet()) {
+    const o = origin.getBoundingClientRect();
+    el.style.transition = 'none';
+    el.classList.add('is-open');
+    const d = el.getBoundingClientRect();
+    const x = o.left + o.width / 2 - d.left, y = o.top + o.height / 2 - d.top;
+    const r = Math.hypot(Math.max(x, d.width - x), Math.max(y, d.height - y));
+    revealAnim = el.animate(
+      [{ clipPath: `circle(0px at ${x}px ${y}px)` }, { clipPath: `circle(${r}px at ${x}px ${y}px)` }],
+      { duration: 460, easing: 'cubic-bezier(.16,1,.3,1)' }
+    );
+    revealAnim.onfinish = revealAnim.oncancel = () => { el.style.transition = ''; revealAnim = null; };
+  } else el.classList.add('is-open');
   el.setAttribute('aria-hidden', 'false');
   $('#overlay').classList.add('is-open');
   document.body.classList.add('no-scroll');
@@ -469,6 +521,7 @@ function open(id) {
 }
 function close() {
   if (!openPanel) return;
+  if (revealAnim) revealAnim.cancel(); // dá para fechar no meio da animação
   openPanel.classList.remove('is-open');
   openPanel.setAttribute('aria-hidden', 'true');
   $('#overlay').classList.remove('is-open');
@@ -506,8 +559,8 @@ function renderCart() {
   $('#cartFoot').style.display = '';
   $('#cartBody').innerHTML = items
     .map(
-      ({ product: p, qty, total }) => `
-      <div class="line-item">
+      ({ product: p, qty, total }, i) => `
+      <div class="line-item" style="--i:${i}">
         <a href="produto.html?id=${p.id}"><img src="${IMG(p.images[0], 200)}" alt="${escapeHTML(p.name)}" loading="lazy"></a>
         <div>
           <div class="line-item__top">
@@ -582,19 +635,251 @@ function mountAppBar() {
   document.body.classList.add('has-appbar');
 }
 
+/* ---------- Avisos (toast) ----------
+   Tipos: success (✓), warn (!), info (i), error (✕). Barra mostra o tempo restante;
+   no celular, arrasta para o lado para dispensar. Pode ter um botão de ação (ex.: Desfazer). */
+const TOAST_ICONS = {
+  success: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5 10 17.5 19 7"/></svg>',
+  warn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 6v8"/><path d="M12 18.5v.01"/></svg>',
+  info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 10.5v8"/><path d="M12 5.5v.01"/></svg>',
+  error: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M7 7l10 10M17 7 7 17"/></svg>',
+};
 let toastTimer;
-function toast(html) {
+function hideToast() {
   const t = $('#toast');
-  t.innerHTML = html;
+  clearTimeout(toastTimer);
+  t.classList.remove('is-visible');
+  t.style.transform = ''; t.style.opacity = '';
+}
+function toast(html, { type = 'warn', action = '', onAction = null, duration = 3800 } = {}) {
+  const t = $('#toast');
+  if (!t) return;
+  t.className = `toast toast--${type}`;
+  t.innerHTML = `
+    <span class="toast__ico" aria-hidden="true">${TOAST_ICONS[type] || TOAST_ICONS.info}</span>
+    <div class="toast__msg">${html}</div>
+    ${action ? `<button class="toast__action" type="button">${action}</button>` : ''}
+    <button class="toast__close" type="button" aria-label="Fechar aviso">${ICONS.close}</button>
+    <span class="toast__bar" style="animation-duration:${duration}ms"></span>`;
+  void t.offsetWidth;
   t.classList.add('is-visible');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => t.classList.remove('is-visible'), 3200);
+  toastTimer = setTimeout(hideToast, duration);
+  t.querySelector('.toast__close').onclick = hideToast;
+  if (action) t.querySelector('.toast__action').onclick = () => { hideToast(); onAction && onAction(); };
+}
+// Passar o mouse pausa o aviso; arrastar para o lado dispensa
+(() => {
+  let sx = null, dx = 0;
+  document.addEventListener('pointerenter', (e) => {
+    if (e.target.id !== 'toast' || !e.target.classList.contains('is-visible')) return;
+    clearTimeout(toastTimer);
+    e.target.classList.add('is-paused');
+  }, true);
+  document.addEventListener('pointerleave', (e) => {
+    if (e.target.id !== 'toast' || !e.target.classList.contains('is-paused')) return;
+    e.target.classList.remove('is-paused');
+    toastTimer = setTimeout(hideToast, 1800);
+  }, true);
+  document.addEventListener('pointerdown', (e) => {
+    const t = e.target.closest && e.target.closest('#toast.is-visible');
+    if (!t || e.pointerType === 'mouse' || e.target.closest('button, a')) return;
+    sx = e.clientX; dx = 0; t.style.transition = 'none';
+  });
+  addEventListener('pointermove', (e) => {
+    if (sx === null) return;
+    dx = e.clientX - sx;
+    const t = $('#toast');
+    t.style.transform = `translateX(${dx}px)`; t.style.opacity = String(Math.max(0.2, 1 - Math.abs(dx) / 260));
+  }, { passive: true });
+  addEventListener('pointerup', () => {
+    if (sx === null) return;
+    sx = null;
+    const t = $('#toast');
+    t.style.transition = '';
+    if (Math.abs(dx) > 80) hideToast(); else { t.style.transform = ''; t.style.opacity = ''; }
+  });
+})();
+
+/* ---------- Esqueleto de carregamento (skeleton) ----------
+   Enquanto o estoque chega do servidor, mostra o formato dos produtos no lugar do vazio */
+const SKEL_CARD = `
+  <div class="card card--skel" aria-hidden="true">
+    <div class="skel skel--media"></div>
+    <div class="card__body"><span class="skel skel--line" style="width:45%"></span><span class="skel skel--line" style="width:85%"></span>
+      <span class="skel skel--line" style="width:35%;height:18px"></span><span class="skel skel--btn"></span></div>
+  </div>`;
+function mountSkeletons() {
+  const n = (k) => Array.from({ length: k }, () => SKEL_CARD).join('');
+  const rows = $('#categoryRows');
+  if (rows && !rows.children.length) rows.innerHTML = `
+    <section class="section" aria-busy="true" aria-label="Carregando produtos"><div class="container">
+      <div class="section-head"><div><span class="skel skel--line" style="width:120px"></span><span class="skel skel--title"></span></div></div>
+      <div class="rail-wrap"><div class="rail rail--skel">${n(4)}</div></div>
+    </div></section>`;
+  const grid = $('#grid');
+  if (grid && !grid.children.length) grid.innerHTML = n(6);
+  const pdp = $('#pdpRoot');
+  if (pdp && !pdp.children.length) pdp.innerHTML = `
+    <div class="pdp pdp--skel" aria-busy="true" aria-label="Carregando produto">
+      <div class="skel skel--gallery"></div>
+      <div class="pdp__info">
+        <span class="skel skel--line" style="width:30%"></span><span class="skel skel--title" style="width:90%"></span>
+        <span class="skel skel--title" style="width:60%"></span><span class="skel skel--line" style="width:40%;margin-top:18px"></span>
+        <span class="skel skel--block"></span><span class="skel skel--btn" style="height:52px"></span><span class="skel skel--btn" style="height:52px"></span>
+      </div>
+    </div>`;
 }
 
-function addToCart(id, qty = 1, { openDrawer = true } = {}) {
+/* ---------- Janela (modal) ----------
+   Usada com parcimônia: só quando a cliente pede (ex.: ver a política de trocas sem sair do produto).
+   No celular vira bottom sheet; no computador cresce a partir de onde foi clicado. */
+let modalReturn = null;
+function openModal({ title, html, origin = null }) {
+  let m = $('#modal');
+  if (!m) {
+    document.body.insertAdjacentHTML('beforeend', `
+      <div class="modal" id="modal" aria-hidden="true">
+        <div class="modal__box" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+          <div class="modal__head"><h3 id="modalTitle"></h3><button class="icon-btn" type="button" data-close-modal aria-label="Fechar">${ICONS.close}</button></div>
+          <div class="modal__body"></div>
+        </div>
+      </div>`);
+    m = $('#modal');
+    m.addEventListener('click', (e) => { if (e.target === m || e.target.closest('[data-close-modal]')) closeModal(); });
+  }
+  m.querySelector('#modalTitle').textContent = title;
+  m.querySelector('.modal__body').innerHTML = html;
+  const box = m.querySelector('.modal__box');
+  if (origin && !isSheet()) {
+    const o = origin.getBoundingClientRect();
+    box.style.transformOrigin = `${o.left + o.width / 2 - (innerWidth / 2 - Math.min(560, innerWidth - 32) / 2)}px ${o.top + o.height / 2 - innerHeight * 0.12}px`;
+  } else box.style.transformOrigin = '';
+  modalReturn = document.activeElement;
+  m.classList.add('is-open');
+  m.setAttribute('aria-hidden', 'false');
+  document.body.classList.add('no-scroll');
+  setTimeout(() => m.querySelector('[data-close-modal]').focus(), 60);
+}
+function closeModal() {
+  const m = $('#modal');
+  if (!m || !m.classList.contains('is-open')) return;
+  m.classList.remove('is-open');
+  m.setAttribute('aria-hidden', 'true');
+  if (!openPanel) document.body.classList.remove('no-scroll');
+  if (modalReturn && modalReturn.focus) modalReturn.focus();
+}
+document.addEventListener('keydown', (e) => {
+  const m = $('#modal.is-open');
+  if (!m) return;
+  if (e.key === 'Escape') { e.stopImmediatePropagation(); closeModal(); }
+  if (e.key === 'Tab') { // mantém o foco dentro da janela
+    const f = [...m.querySelectorAll('a[href], button, input, select, textarea')].filter((x) => !x.disabled);
+    if (!f.length) return;
+    if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
+    else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+  }
+}, true);
+
+// Política de trocas: abre em janela, com o texto oficial da página Entrega e devolução
+async function openReturnsPolicy(origin) {
+  let html = '';
+  try {
+    const doc = new DOMParser().parseFromString(await (await fetch('entrega.html')).text(), 'text/html');
+    const start = doc.getElementById('trocas');
+    const parts = [];
+    for (let el = start.nextElementSibling; el; el = el.nextElementSibling) {
+      el.querySelectorAll('#policyWa').forEach((a) => a.closest('p').remove());
+      el.classList.remove('reveal');
+      parts.push(el.tagName === 'H2' ? `<h4>${el.textContent}</h4>` : el.innerHTML);
+    }
+    html = parts.join('');
+  } catch (err) { location.href = 'entrega.html#trocas'; return; }
+  openModal({
+    title: 'Trocas e devoluções',
+    origin,
+    html: `<div class="modal__text">${html}</div>
+      <div class="modal__actions">
+        <a class="btn btn--whatsapp" href="${waLink('Olá! Gostaria de solicitar uma troca/devolução.')}" target="_blank" rel="noopener">${ICONS.whatsapp} Solicitar troca pelo WhatsApp</a>
+        <a class="modal__link" href="entrega.html#trocas">Ver página completa</a>
+      </div>`,
+  });
+}
+
+/* ---------- Micro-animações de compra ----------
+   1) Botão "Comprar": afunda ao tocar, volta com mola e confirma "Adicionado ✓"
+   2) A foto do produto voa em arco até a sacola; a sacola "achata" e o número pula
+   3) A sacola abre crescendo a partir do ícone tocado, e os itens entram em sequência */
+const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const CHECK_SVG = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5 10 17.5 19 7"/></svg>';
+
+// Troca o conteúdo de um botão com desfoque (o ícone antigo some borrado e o novo entra nítido)
+const originalHTML = new WeakMap();
+function swapContent(el, html) {
+  if (!originalHTML.has(el)) originalHTML.set(el, el.innerHTML);
+  el.innerHTML = `<span class="swap">${html}</span>`;
+}
+function restoreContent(el) {
+  if (originalHTML.has(el)) el.innerHTML = `<span class="swap">${originalHTML.get(el)}</span>`;
+}
+
+function confirmButton(btn) {
+  if (!btn || btn.classList.contains('is-added')) return;
+  btn.style.minWidth = btn.offsetWidth + 'px';
+  swapContent(btn, `${CHECK_SVG} Adicionado`);
+  btn.classList.add('is-added');
+  setTimeout(() => { restoreContent(btn); btn.classList.remove('is-added'); btn.style.minWidth = ''; }, 1600);
+}
+
+function visibleBag() {
+  const app = document.querySelector('.appbar__bag');
+  if (app && app.getClientRects().length && getComputedStyle(document.querySelector('.appbar')).display !== 'none') return app;
+  $('#header')?.classList.remove('is-hidden');
+  return document.querySelector('#header [data-open="cart"]');
+}
+
+function bagHit() {
+  const bag = visibleBag();
+  if (!bag) return;
+  bag.classList.remove('bag-hit'); void bag.offsetWidth; bag.classList.add('bag-hit');
+}
+
+// Devolve quanto tempo (ms) o voo leva; 0 quando não há voo
+function flyToBag(p, from) {
+  if (reducedMotion()) return 0;
+  const bag = visibleBag();
+  if (!bag) return 0;
+  const box = from && from.closest('.card, .feature, .pdp, .sticky-buy');
+  const srcImg = box && (box.querySelector('.gallery__slide.is-active img') || box.querySelector('img'));
+  const ir = srcImg && srcImg.getBoundingClientRect();
+  const onScreen = ir && ir.width && ir.bottom > 40 && ir.top < innerHeight - 40;
+  const s = (onScreen ? srcImg : from || bag).getBoundingClientRect();
+  const t = bag.getBoundingClientRect();
+  const size = Math.max(44, Math.min(140, s.width * 0.6, s.height * 0.6 || 140));
+  const x0 = s.left + s.width / 2 - size / 2, y0 = s.top + s.height / 2 - size / 2;
+  const dx = t.left + t.width / 2 - size / 2 - x0, dy = t.top + t.height / 2 - size / 2 - y0;
+
+  // Duas camadas: a de fora anda na horizontal, a de dentro sobe e desce -> trajetória em arco
+  const outer = document.createElement('div');
+  outer.className = 'fly-item';
+  outer.style.cssText = `left:${x0}px;top:${y0}px;width:${size}px;height:${size}px`;
+  outer.innerHTML = `<div class="fly-item__in"><img src="${IMG(p.images[0], 200)}" alt=""></div>`;
+  document.body.appendChild(outer);
+  const D = 620;
+  const lift = Math.min(160, Math.abs(dy) * 0.35 + 60);
+  outer.animate([{ transform: 'translateX(0)' }, { transform: `translateX(${dx}px)` }], { duration: D, easing: 'cubic-bezier(.45,0,.55,1)', fill: 'forwards' });
+  outer.firstElementChild.animate([
+    { transform: 'translateY(0) scale(1)', opacity: 1 },
+    { transform: `translateY(${-lift}px) scale(.75)`, opacity: 1, offset: 0.35 },
+    { transform: `translateY(${dy}px) scale(.22)`, opacity: 0.9 },
+  ], { duration: D, easing: 'cubic-bezier(.4,0,.6,1)', fill: 'forwards' }).onfinish = () => outer.remove();
+  return D;
+}
+
+function addToCart(id, qty = 1, { openDrawer = true, from = null } = {}) {
   const p = getProduct(id);
   if (!p) return;
-  if (p.comingSoon) { toast(`${escapeHTML(p.name)} chega em breve! Toque no produto para ser avisada no lançamento.`); return; }
+  if (p.comingSoon) { toast(`${escapeHTML(p.name)} chega em breve! Toque no produto para ser avisada no lançamento.`, { type: 'info' }); return; }
   if (p.stock <= 0) { toast(`${escapeHTML(p.name)} está esgotado no momento.`); return; }
   const inCart = (Cart.read().find((l) => l.id === id) || {}).qty || 0;
   const capped = inCart + qty > p.stock;
@@ -604,10 +889,16 @@ function addToCart(id, qty = 1, { openDrawer = true } = {}) {
     if (qty <= 0) { toast(`${limitMsg} Todas já estão na sua sacola.`); return; }
   }
   Cart.add(id, qty);
-  updateCartCount(true);
-  if (capped) { toast(`${limitMsg} Adicionamos ${qty} à sacola. <a href="#" data-open="cart">Ver sacola</a>`); if (openDrawer) open('cart'); return; }
-  if (openDrawer) open('cart');
-  else toast(`${escapeHTML(p.name)} foi adicionado à sacola <a href="#" data-open="cart">Ver sacola</a>`);
+  if (from && from.classList.contains('btn')) confirmButton(from);
+  const flight = flyToBag(p, from);
+  const land = () => {
+    updateCartCount(true);
+    bagHit();
+    if (capped) toast(`${limitMsg} Adicionamos ${qty} à sacola. <a href="#" data-open="cart">Ver sacola</a>`);
+    if (openDrawer) open('cart', { origin: visibleBag() });
+    else if (!capped) toast(`${escapeHTML(p.name)} foi adicionado à sacola <a href="#" data-open="cart">Ver sacola</a>`, { type: 'success' });
+  };
+  if (flight) setTimeout(land, flight - 60); else land();
 }
 
 /* ---------- Card de produto ---------- */
@@ -724,10 +1015,10 @@ function initHeader() {
 document.addEventListener('click', (e) => {
   const t = e.target.closest('[data-open],[data-close],[data-add],[data-qty],[data-remove]');
   if (t === null) { if (e.target.id === 'overlay') close(); return; }
-  if (t.dataset.open) { e.preventDefault(); open(t.dataset.open); }
+  if (t.dataset.open) { e.preventDefault(); open(t.dataset.open, { origin: t.closest('.toast') ? visibleBag() : t }); }
   else if (t.hasAttribute('data-close')) close();
   // "Comprar" (data-buy) abre a sacola; o botão pequeno de sacola só avisa
-  else if (t.dataset.add) { e.preventDefault(); addToCart(t.dataset.add, 1, { openDrawer: 'buy' in t.dataset }); }
+  else if (t.dataset.add) { e.preventDefault(); addToCart(t.dataset.add, 1, { openDrawer: 'buy' in t.dataset, from: t }); }
   else if (t.dataset.qty) {
     const line = Cart.read().find((l) => l.id === t.dataset.qty);
     const p = getProduct(t.dataset.qty);
@@ -735,7 +1026,16 @@ document.addEventListener('click', (e) => {
     const next = line.qty + Number(t.dataset.delta);
     if (next > p.stock) { toast(`Temos só ${p.stock} ${p.stock === 1 ? 'unidade' : 'unidades'} de ${escapeHTML(p.name)} em estoque.`); return; }
     Cart.set(line.id, next);
-  } else if (t.dataset.remove) Cart.remove(t.dataset.remove);
+  } else if (t.dataset.remove) {
+    // Remove na hora e oferece "Desfazer" (melhor que perguntar "tem certeza?")
+    const line = Cart.read().find((l) => l.id === t.dataset.remove);
+    const p = getProduct(t.dataset.remove);
+    Cart.remove(t.dataset.remove);
+    if (line && p) toast(`${escapeHTML(p.name)} saiu da sacola.`, {
+      type: 'success', action: 'Desfazer', duration: 5000,
+      onAction: () => { Cart.add(line.id, line.qty); updateCartCount(true); },
+    });
+  }
 });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
 document.addEventListener('cart:change', () => { updateCartCount(); if (openPanel?.id === 'cart') renderCart(); });
@@ -799,6 +1099,7 @@ initHeader();
 updateCartCount();
 document.addEventListener('DOMContentLoaded', () => {
   mountAppBar();
+  mountSkeletons();
   // As páginas desenham os produtos depois de CATALOG_READY; observa depois disso
   CATALOG_READY.then(() => {
     Cart.sync();

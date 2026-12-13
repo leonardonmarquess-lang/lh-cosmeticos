@@ -177,6 +177,6 @@ CATALOG_READY.then(() => {
   $('#clubForm').addEventListener('submit', (e) => {
     e.preventDefault();
     e.target.reset();
-    toast('Obrigado! Você receberá nossas novidades em primeira mão.');
+    toast('Obrigado! Você receberá nossas novidades em primeira mão.', { type: 'success' });
   });
 });
