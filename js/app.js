@@ -138,8 +138,16 @@ const ORDER_STEPS = ['recebido', 'pago', 'separando', 'enviado', 'entregue'];
 
 const Account = {
   key: 'lh_session',
-  get session() { try { return JSON.parse(localStorage.getItem(this.key)); } catch { return null; } },
-  set session(s) { s ? localStorage.setItem(this.key, JSON.stringify(s)) : localStorage.removeItem(this.key); document.dispatchEvent(new CustomEvent('account:change')); },
+  // "Continuar conectada": guarda no aparelho (localStorage). Sem a opção, só até fechar o navegador (sessionStorage).
+  get session() {
+    try { return JSON.parse(localStorage.getItem(this.key) || sessionStorage.getItem(this.key)); } catch { return null; }
+  },
+  set session(s) {
+    const remember = s ? s.remember !== false : true;
+    localStorage.removeItem(this.key); sessionStorage.removeItem(this.key);
+    if (s) (remember ? localStorage : sessionStorage).setItem(this.key, JSON.stringify(s));
+    document.dispatchEvent(new CustomEvent('account:change'));
+  },
   get loggedIn() { return !!this.session; },
   get user() { const s = this.session; return s ? s.user : null; },
   // Tradução das mensagens do Supabase
@@ -164,18 +172,20 @@ const Account = {
     if (!r.ok) throw new Error(this.message(j));
     return j;
   },
-  keep(j) {
+  keep(j, remember) {
     const u = j.user || {};
+    const prev = this.session;
     this.session = {
+      remember: remember !== undefined ? remember : prev ? prev.remember !== false : true,
       access: j.access_token, refresh: j.refresh_token, exp: Date.now() + ((j.expires_in || 3600) - 60) * 1000,
       user: { id: u.id, email: u.email, nome: (u.user_metadata || {}).nome || '', telefone: (u.user_metadata || {}).telefone || '' },
     };
   },
-  async signIn(email, password) { this.keep(await this.auth('token?grant_type=password', { body: { email, password } })); },
+  async signIn(email, password, remember = true) { this.keep(await this.auth('token?grant_type=password', { body: { email, password } }), remember); },
   // Devolve { confirm: true } quando o Supabase pede confirmação por e-mail
-  async signUp({ nome, telefone, email, password }) {
+  async signUp({ nome, telefone, email, password, remember = true }) {
     const j = await this.auth(`signup?redirect_to=${encodeURIComponent(location.origin + '/conta.html')}`, { body: { email, password, data: { nome, telefone } } });
-    if (j.access_token) { this.keep(j); return { confirm: false }; }
+    if (j.access_token) { this.keep(j, remember); return { confirm: false }; }
     return { confirm: true };
   },
   async recover(email) { await this.auth(`recover?redirect_to=${encodeURIComponent(location.origin + '/conta.html')}`, { body: { email } }); },

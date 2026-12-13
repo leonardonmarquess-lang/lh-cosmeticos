@@ -52,6 +52,7 @@
         <form class="form" id="loginForm" novalidate>
           <div class="field"><label for="aEmail">E-mail</label><input id="aEmail" type="email" autocomplete="email" required></div>
           <div class="field"><label for="aPass">Senha</label><input id="aPass" type="password" autocomplete="current-password" required></div>
+          <label class="check acc-remember"><input type="checkbox" id="aRemember" checked><i></i><span>Continuar conectada</span></label>
           <button class="btn btn--block" type="submit">Entrar</button>
           <button class="acc-link" type="button" data-forgot>Esqueci minha senha</button>
         </form>` : `
@@ -60,7 +61,8 @@
           <div class="field"><label for="sPhone">WhatsApp</label><input id="sPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="(14) 99999-9999" required></div>
           <div class="field"><label for="sEmail">E-mail</label><input id="sEmail" type="email" autocomplete="email" required></div>
           <div class="field"><label for="sPass">Senha <span class="field__optional">(mínimo 6 caracteres)</span></label><input id="sPass" type="password" autocomplete="new-password" minlength="6" required></div>
-          <label class="check acc-consent"><input type="checkbox" id="sTerms" required><span>Li e aceito a <a href="privacidade.html" target="_blank">Política de privacidade</a>.</span></label>
+          <label class="check acc-remember"><input type="checkbox" id="sRemember" checked><i></i><span>Continuar conectada</span></label>
+          <label class="check acc-consent"><input type="checkbox" id="sTerms" required><i></i><span>Li e aceito a <a href="privacidade.html" target="_blank">Política de privacidade</a>.</span></label>
           <button class="btn btn--block" type="submit">Criar minha conta</button>
         </form>`}
         <p class="acc-note">Com a conta, você acompanha seus pedidos, vê o código de rastreio e não precisa digitar o endereço de novo.</p>
@@ -77,7 +79,7 @@
       if (!email || !pass) return errorBox(lf, 'Preencha e-mail e senha.');
       busy(lf, true); errorBox(lf, '');
       try {
-        await Account.signIn(email, pass);
+        await Account.signIn(email, pass, $('#aRemember').checked);
         if (backToCheckout) { location.href = 'checkout.html'; return; }
         toast('Que bom te ver de novo!', { type: 'success' }); renderLogged();
       }
@@ -98,7 +100,7 @@
         if (!$('#sTerms').checked) return errorBox(sf, 'Para criar a conta, aceite a Política de privacidade.');
         busy(sf, true); errorBox(sf, '');
         try {
-          const r = await Account.signUp({ nome, telefone, email, password });
+          const r = await Account.signUp({ nome, telefone, email, password, remember: $('#sRemember').checked });
           if (r.confirm) {
             root.innerHTML = `<div class="acc-card acc-done">${CHECK_SVG.replace('width="16" height="16"', 'width="34" height="34"')}
               <h3>Confirme seu e-mail</h3><p>Enviamos um link para <b>${escapeHTML(email)}</b>. Abra o e-mail e toque no link para ativar a conta.</p>

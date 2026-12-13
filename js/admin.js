@@ -179,7 +179,29 @@
     err.textContent = msg || '';
   }
 
+  // Só e-mails da lista de administradoras entram no painel (contas de clientes são recusadas)
+  async function checkAdmin() {
+    if (DEMO) return true;
+    try {
+      const token = await Auth.token();
+      const r = await fetch(`${SUPABASE.url}/rest/v1/rpc/is_admin`, {
+        method: 'POST',
+        headers: { apikey: SUPABASE.anonKey, Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+        body: '{}',
+        cache: 'no-store',
+      });
+      if (!r.ok) return true; // sem como conferir agora: o banco continua bloqueando o que não for permitido
+      return (await r.json()) === true;
+    } catch { return true; }
+  }
+
   async function showPanel() {
+    if (!(await checkAdmin())) {
+      const who = Auth.get()?.email;
+      Auth.set(null);
+      showLogin(`${who || 'Este e-mail'} não tem acesso ao painel. Entre com o e-mail de administradora da loja.`);
+      return;
+    }
     $('#loginView').hidden = true;
     $('#panelView').hidden = false;
     $('#logoutBtn').hidden = DEMO;
