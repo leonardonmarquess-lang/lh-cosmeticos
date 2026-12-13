@@ -1550,6 +1550,26 @@ a.seal small { color: var(--rose-texto); font-weight: 700; text-decoration: unde
   .modal__head::before { content: ''; position: absolute; top: 8px; left: 50%; width: 42px; height: 5px; margin-left: -21px; border-radius: 3px; background: rgba(28, 24, 25, 0.22); }
 }
 
+/* ---------- Quadro de compartilhar (estilo Instagram) ---------- */
+.share-sheet__product { display: flex; align-items: center; gap: 12px; padding: 10px; margin-bottom: 18px; border-radius: 14px; background: var(--nude-suave); }
+.share-sheet__product img { width: 52px; height: 52px; object-fit: contain; border-radius: 10px; background: #fff; flex: none; }
+.share-sheet__product strong { display: block; font-family: var(--sans); font-size: 15px; font-weight: 700; line-height: 1.3; }
+.share-sheet__product span { font-size: 14px; color: var(--text-2); }
+.share-sheet__row { display: grid; grid-template-columns: repeat(auto-fit, minmax(68px, 1fr)); gap: 8px; padding-bottom: 6px; }
+.share-opt { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 0; border: 0; background: none; cursor: pointer;
+  font-family: var(--sans); font-size: 13px; font-weight: 500; color: var(--texto); line-height: 1.2; text-align: center; }
+.share-opt__ico { display: grid; place-items: center; width: 62px; height: 62px; border-radius: 50%; background: #EFEFF2; color: var(--texto);
+  transition: transform 0.4s cubic-bezier(0.34, 1.8, 0.5, 1); }
+.share-opt__ico svg { width: 26px; height: 26px; }
+.share-opt:active .share-opt__ico { transform: scale(0.9); transition-duration: 0.08s; }
+.share-opt:hover .share-opt__ico { transform: translateY(-2px); }
+.share-opt--wa .share-opt__ico { background: #25D366; color: #fff; }
+.share-opt--wa .share-opt__ico svg { width: 30px; height: 30px; }
+.share-opt--ig .share-opt__ico { background: radial-gradient(circle at 30% 107%, #fdf497 0%, #fdf497 5%, #fd5949 45%, #d6249f 60%, #285AEB 90%); color: #fff; }
+.share-opt--ig .share-opt__ico svg { stroke-width: 2; }
+.share-opt .swap { display: grid; place-items: center; }
+.pdp__share svg { stroke-width: 2; }
+
 /* ---------- Dica ao passar o mouse (tooltip) — só no computador ---------- */
 @media (hover: hover) and (pointer: fine) {
   [data-tip] { position: relative; }
