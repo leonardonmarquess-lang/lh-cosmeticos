@@ -183,6 +183,8 @@
     $('#loginView').hidden = true;
     $('#panelView').hidden = false;
     $('#logoutBtn').hidden = DEMO;
+    const who = Auth.get()?.email;
+    if (who && !DEMO) $('#logoutBtn').textContent = `Sair (${who})`;
     setStatus('Carregando…');
     let loaded = true;
     try {
@@ -236,9 +238,14 @@
       body: opts.body ? JSON.stringify(opts.body) : undefined,
       cache: 'no-store',
     });
-    if (r.status === 401 || r.status === 403) throw new Error('Sem permissão. Confira se o seu e-mail está cadastrado como administradora.');
     if (r.status === 404) throw new Error('A tabela de pedidos ainda não foi criada. Rode o arquivo supabase/pedidos.sql no Supabase.');
-    if (!r.ok) throw new Error('Não foi possível carregar. Verifique a internet e tente de novo.');
+    if (!r.ok) {
+      const j = await r.json().catch(() => ({}));
+      const msg = (j && (j.message || j.hint)) || '';
+      if (r.status === 401 || r.status === 403 || /sem permiss|permission denied/i.test(msg))
+        throw new Error(`Sem permissão para alterar pedidos. Você entrou no painel como ${Auth.get()?.email || '?'}: esse e-mail precisa estar na lista de administradoras.`);
+      throw new Error(`Não foi possível salvar (${r.status}${msg ? `: ${msg}` : ''}).`);
+    }
     return r.status === 204 ? null : r.json().catch(() => null);
   }
 
