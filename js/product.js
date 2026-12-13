@@ -87,7 +87,7 @@ CATALOG_READY.then(() => {
           </div>
           <button class="btn" id="addBtn" ${canBuy ? '' : 'disabled'}>${ICONS.bag} ${soon ? 'Em breve' : 'Comprar'}</button>
           <a class="btn btn--whatsapp" id="waBtn" target="_blank" rel="noopener">${ICONS.whatsapp} ${soon ? 'Quero ser avisada no lançamento' : p.stock <= 0 ? 'Avise-me pelo WhatsApp' : 'Comprar pelo WhatsApp'}</a>
-          <button class="pdp__share" id="shareBtn" type="button">${ICONS.share} Compartilhar com uma amiga</button>
+          <button class="pdp__share" id="shareBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M21 3 3 10.5l7 3 3 7.5L21 3Z"/><path d="m10 13.5 4-4"/></svg> Compartilhar com uma amiga</button>
         </div>
 
         <div class="pdp__perks fade-seq" style="animation-delay:.35s">
@@ -170,27 +170,70 @@ CATALOG_READY.then(() => {
   const returnsSeal = $('.pdp__perks a.seal');
   if (returnsSeal) returnsSeal.onclick = (e) => { e.preventDefault(); openReturnsPolicy(returnsSeal); };
 
-  // Compartilhar: abre o menu do celular com o link direto deste produto
-  $('#shareBtn').onclick = async (e) => {
-    const btn = e.currentTarget;
-    const url = new URL(`produto.html?id=${encodeURIComponent(p.id)}`, location.href).href;
-    if (navigator.share) {
-      try { await navigator.share({ title: p.name, text: `Olha esse ${p.name} na L&H Cosméticos:`, url }); } catch (err) { /* cancelou */ }
-      return;
-    }
-    // Sem menu de compartilhar (ex.: navegador antigo ou endereço sem https): copia o link
-    let copied = false;
-    try { await navigator.clipboard.writeText(url); copied = true; } catch (err) {
+  /* Compartilhar: quadro com WhatsApp, Instagram, Copiar link e Mais opções
+     (no celular sobe de baixo, como o do Instagram; no computador abre no centro) */
+  const shareUrl = new URL(`produto.html?id=${encodeURIComponent(p.id)}`, location.href).href;
+  const shareText = `Olha esse ${p.name} na L&H Cosméticos:`;
+  const canNativeShare = !!navigator.share;
+
+  async function copyLink() {
+    try { await navigator.clipboard.writeText(shareUrl); return true; } catch (err) {
       const ta = document.createElement('textarea');
-      ta.value = url; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px';
-      document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, url.length);
-      try { copied = document.execCommand('copy'); } catch (e) { copied = false; }
+      ta.value = shareUrl; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px';
+      document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, shareUrl.length);
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
       ta.remove();
+      return ok;
     }
-    // Último recurso: abre o WhatsApp para a cliente escolher a amiga (sem número fixo)
-    if (!copied) { window.open(`https://wa.me/?text=${encodeURIComponent(`Olha esse ${p.name} na L&H Cosméticos: ${url}`)}`, '_blank', 'noopener'); return; }
-    swapContent(btn, `${CHECK_SVG} Link copiado`);
-    setTimeout(() => restoreContent(btn), 2000);
+  }
+  async function nativeShare() {
+    try { await navigator.share({ title: p.name, text: shareText, url: shareUrl }); } catch (err) { /* cancelou */ }
+  }
+
+  const SHARE_ICONS = {
+    link: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/></svg>',
+  };
+  const shareSheet = () => `
+    <div class="share-sheet">
+      <div class="share-sheet__product">
+        <img src="${IMG(p.images[0], 200)}" alt="">
+        <div><strong>${escapeHTML(p.name)}</strong><span>${BRL(p.price)}</span></div>
+      </div>
+      <div class="share-sheet__row">
+        <button type="button" class="share-opt share-opt--wa" data-share="whatsapp"><span class="share-opt__ico">${ICONS.whatsapp}</span><span>WhatsApp</span></button>
+        <button type="button" class="share-opt share-opt--ig" data-share="instagram"><span class="share-opt__ico">${ICONS.instagram}</span><span>Instagram</span></button>
+        <button type="button" class="share-opt" data-share="copy"><span class="share-opt__ico">${SHARE_ICONS.link}</span><span>Copiar link</span></button>
+        ${canNativeShare ? `<button type="button" class="share-opt" data-share="more"><span class="share-opt__ico">${ICONS.share}</span><span>Mais opções</span></button>` : ''}
+      </div>
+    </div>`;
+
+  $('#shareBtn').onclick = (e) => {
+    openModal({ title: 'Compartilhar', html: shareSheet(), origin: e.currentTarget });
+    $$('#modal [data-share]').forEach((b) => {
+      b.onclick = async () => {
+        const kind = b.dataset.share;
+        if (kind === 'whatsapp') {
+          window.open(`https://wa.me/?text=${encodeURIComponent(`${shareText} ${shareUrl}`)}`, '_blank', 'noopener');
+          closeModal();
+        } else if (kind === 'more') {
+          closeModal();
+          nativeShare();
+        } else if (kind === 'instagram') {
+          // O site não abre o Direct sozinho: usa o menu do celular (onde o Instagram aparece) ou copia o link
+          if (canNativeShare) { closeModal(); nativeShare(); return; }
+          const ok = await copyLink();
+          closeModal();
+          toast(ok ? 'Link copiado! Cole no Direct da sua amiga no Instagram.' : 'Não foi possível copiar o link.', { type: ok ? 'success' : 'error' });
+        } else if (kind === 'copy') {
+          const ok = await copyLink();
+          if (!ok) { closeModal(); toast('Não foi possível copiar o link.', { type: 'error' }); return; }
+          swapContent(b.querySelector('.share-opt__ico'), CHECK_SVG.replace('width="16" height="16"', 'width="26" height="26"'));
+          b.lastElementChild.textContent = 'Copiado!';
+          setTimeout(closeModal, 900);
+        }
+      };
+    });
   };
 
   /* Barra fixa (mobile) */
