@@ -48,15 +48,34 @@
 
   <!-- PAINEL -->
   <main class="adm-main" id="panelView" hidden>
-    <div class="adm-head">
-      <div>
-        <h1>Estoque</h1>
-        <p id="summary"></p>
+    <nav class="adm-tabs" role="tablist" aria-label="Seções do painel">
+      <button type="button" role="tab" data-view="stock" aria-selected="true">Estoque</button>
+      <button type="button" role="tab" data-view="orders" aria-selected="false">Pedidos <span class="adm-tabs__count" id="newOrdersCount" hidden></span></button>
+    </nav>
+
+    <section id="stockView">
+      <div class="adm-head">
+        <div>
+          <h1>Estoque</h1>
+          <p id="summary"></p>
+        </div>
+        <span class="adm-status" id="saveStatus" aria-live="polite"></span>
       </div>
-      <span class="adm-status" id="saveStatus" aria-live="polite"></span>
-    </div>
-    <div class="adm-list" id="list"></div>
-    <p class="adm-foot">As alterações são salvas automaticamente e aparecem no site em instantes.</p>
+      <div class="adm-list" id="list"></div>
+      <p class="adm-foot">As alterações são salvas automaticamente e aparecem no site em instantes.</p>
+    </section>
+
+    <section id="ordersView" hidden>
+      <div class="adm-head">
+        <div>
+          <h1>Pedidos</h1>
+          <p id="ordersSummary"></p>
+        </div>
+        <button class="adm-link" type="button" id="reloadOrders">Atualizar</button>
+      </div>
+      <div class="adm-filters" id="orderFilters"></div>
+      <div class="adm-orders" id="ordersList"></div>
+    </section>
   </main>
 
   <script src="js/data.js"></script>

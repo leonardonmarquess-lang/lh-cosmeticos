@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Minha conta · L&amp;H Cosméticos</title>
+  <meta name="description" content="Entre na sua conta da L&amp;H Cosméticos para acompanhar pedidos e o rastreio da entrega.">
+  <meta name="robots" content="noindex">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="L&amp;H Cosméticos">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:title" content="Minha conta · L&amp;H Cosméticos">
+  <meta property="og:description" content="Acompanhe seus pedidos e o rastreio da entrega.">
+  <meta property="og:url" content="https://lhcosmeticos.com.br/conta.html">
+  <meta property="og:image" content="https://lhcosmeticos.com.br/img/og-lh.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Body splashes Victoria's Secret e a marca L&amp;H Cosméticos">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#1C1819">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="img/app-icon-180.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="L&amp;H">
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="img/favicon-48.png" sizes="48x48" type="image/png">
+  <link rel="icon" href="img/favicon-96.png" sizes="96x96" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Cinzel:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main id="main">
+    <section class="page-hero container">
+      <span class="eyebrow fade-seq">Minha conta</span>
+      <h1 class="fade-seq" style="animation-delay:.1s" id="accTitle">Seus <em>pedidos</em></h1>
+      <p class="lead fade-seq" style="animation-delay:.2s" id="accLead">Entre para acompanhar seus pedidos e o rastreio da entrega.</p>
+    </section>
+
+    <section class="section" style="padding-top:0">
+      <div class="container account" id="accountRoot" aria-live="polite"></div>
+    </section>
+
+    <section class="section section--alt" id="acompanhar">
+      <div class="container account-track">
+        <div>
+          <h2>Acompanhar sem <em>conta</em></h2>
+          <p class="lead">Use o código do pedido (começa com LH) e o WhatsApp informado na compra.</p>
+        </div>
+        <form class="form-card form" id="trackForm" novalidate>
+          <div class="form__row">
+            <div class="field"><label for="tCode">Código do pedido</label><input id="tCode" name="code" placeholder="Ex.: LH3F9A2C" autocomplete="off" autocapitalize="characters" required></div>
+            <div class="field"><label for="tPhone">WhatsApp</label><input id="tPhone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="(14) 99999-9999" required></div>
+          </div>
+          <button class="btn btn--block" type="submit">Ver andamento</button>
+          <div id="trackResult"></div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/account.js"></script>
+</body>
+</html>
