@@ -187,8 +187,30 @@ CATALOG_READY.then(() => {
       return ok;
     }
   }
+  /* Foto do produto para ir junto no menu do celular (aparece no topo do menu e chega para a amiga).
+     É preparada antes do toque, porque o iPhone só abre o menu logo depois do clique. */
+  let shareFile = null;
+  async function prepareShareFile() {
+    if (shareFile || !navigator.canShare) return;
+    try {
+      const blob = await (await fetch(IMG(p.images[0], 800))).blob();
+      const bmp = await createImageBitmap(blob);
+      const size = 1080, c = document.createElement('canvas');
+      c.width = c.height = size;
+      const g = c.getContext('2d');
+      g.fillStyle = '#fff'; g.fillRect(0, 0, size, size);
+      const k = Math.min(size / bmp.width, size / bmp.height) * 0.9;
+      g.drawImage(bmp, (size - bmp.width * k) / 2, (size - bmp.height * k) / 2, bmp.width * k, bmp.height * k);
+      const jpg = await new Promise((r) => c.toBlob(r, 'image/jpeg', 0.88));
+      const file = new File([jpg], `${p.id}.jpg`, { type: 'image/jpeg' });
+      if (navigator.canShare({ files: [file] })) shareFile = file;
+    } catch (err) { shareFile = null; }
+  }
   async function nativeShare() {
-    try { await navigator.share({ title: p.name, text: shareText, url: shareUrl }); } catch (err) { /* cancelou */ }
+    try {
+      if (shareFile) await navigator.share({ files: [shareFile], title: p.name, text: `${shareText} ${shareUrl}` });
+      else await navigator.share({ title: p.name, text: shareText, url: shareUrl });
+    } catch (err) { /* cancelou */ }
   }
 
   const SHARE_ICONS = {
@@ -208,7 +230,12 @@ CATALOG_READY.then(() => {
       </div>
     </div>`;
 
+  if (canNativeShare) {
+    $('#shareBtn').addEventListener('pointerenter', prepareShareFile, { once: true });
+    $('#shareBtn').addEventListener('touchstart', prepareShareFile, { once: true, passive: true });
+  }
   $('#shareBtn').onclick = (e) => {
+    if (canNativeShare) prepareShareFile();
     openModal({ title: 'Compartilhar', html: shareSheet(), origin: e.currentTarget });
     $$('#modal [data-share]').forEach((b) => {
       b.onclick = async () => {
